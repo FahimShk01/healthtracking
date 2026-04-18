@@ -1,0 +1,5590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noor — Your Self-Discipline OS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Sacramento&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --lav: #c4b5fd;
+        --lav-deep: #7c3aed;
+        --lav-mid: #a78bfa;
+        --lav-soft: #ede9fe;
+        --rose: #fda4af;
+        --rose-deep: #e11d48;
+        --gold: #fbbf24;
+        --mint: #6ee7b7;
+        --glass: rgba(255, 255, 255, 0.07);
+        --glass-b: rgba(196, 181, 253, 0.2);
+        --card: rgba(255, 255, 255, 0.06);
+        --card-b: rgba(196, 181, 253, 0.18);
+        --success: #6ee7b7;
+        --warn: #fcd34d;
+        --danger: #f87171;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #0a0612;
+        color: #fff;
+        overflow-x: hidden;
+      }
+
+      /* ── LOADER ── */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: linear-gradient(
+          135deg,
+          #050310 0%,
+          #0f0a1e 40%,
+          #1e0a3c 100%
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition:
+          opacity 1s ease,
+          transform 1s ease;
+      }
+      #loader.out {
+        opacity: 0;
+        transform: scale(1.06);
+        pointer-events: none;
+      }
+      .lp-wrap {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .lp {
+        position: absolute;
+        border-radius: 50%;
+        animation: lpf var(--d) ease-in-out infinite var(--dl);
+      }
+      @keyframes lpf {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+          opacity: 0.15;
+        }
+        50% {
+          transform: translateY(-80px) scale(1.4);
+          opacity: 0.5;
+        }
+      }
+      .loader-orb {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #e9d5ff,
+          #7c3aed 60%,
+          #3b0764
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        animation: orbGlow 2.5s ease-in-out infinite;
+        position: relative;
+      }
+      .loader-orb::before,
+      .loader-orb::after {
+        content: "";
+        position: absolute;
+        inset: -15px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(196, 181, 253, 0.4);
+        animation: orbRing 2s ease-in-out infinite;
+        opacity: 0;
+      }
+      .loader-orb::after {
+        animation-delay: 1s;
+      }
+      @keyframes orbGlow {
+        0%,
+        100% {
+          box-shadow:
+            0 0 60px rgba(124, 58, 237, 0.5),
+            0 0 120px rgba(196, 181, 253, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 0 100px rgba(124, 58, 237, 0.8),
+            0 0 200px rgba(196, 181, 253, 0.35);
+        }
+      }
+      @keyframes orbRing {
+        0% {
+          transform: scale(0.85);
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(1.4);
+          opacity: 0;
+        }
+      }
+      .load-bar-wrap {
+        width: 260px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-bottom: 1.2rem;
+      }
+      .load-bar {
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #7c3aed, #c4b5fd, #fda4af);
+        animation: loadUp 2.8s ease-in-out forwards;
+      }
+      @keyframes loadUp {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+      .load-txt {
+        font-family: "Playfair Display", serif;
+        font-size: 1.05rem;
+        color: var(--lav);
+        letter-spacing: 0.12em;
+        text-align: center;
+        min-height: 1.4em;
+      }
+      .load-q {
+        font-family: "Sacramento", cursive;
+        font-size: 1.4rem;
+        color: rgba(196, 181, 253, 0.5);
+        margin-top: 0.6rem;
+        text-align: center;
+      }
+
+      #app {
+        display: none;
+      }
+      #app.on {
+        display: block;
+      }
+
+      /* ── HERO ── */
+      #hero {
+        min-height: 100vh;
+        background: linear-gradient(
+          160deg,
+          #050310 0%,
+          #0f0a1e 25%,
+          #1e0a3c 55%,
+          #2d0a5e 80%,
+          #3b0764 100%
+        );
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        padding: 2rem;
+      }
+      .h-stars {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .star {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        animation: twinkle var(--t) ease-in-out infinite var(--dl);
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.5);
+        }
+      }
+      .h-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(124, 58, 237, 0.15),
+          transparent 70%
+        );
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: hGlowPulse 6s ease-in-out infinite;
+      }
+      @keyframes hGlowPulse {
+        0%,
+        100% {
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+      .hero-inner {
+        position: relative;
+        z-index: 2;
+        max-width: 680px;
+      }
+      .h-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 1.1rem;
+        border-radius: 20px;
+        background: rgba(196, 181, 253, 0.08);
+        border: 1px solid rgba(196, 181, 253, 0.2);
+        font-size: 0.72rem;
+        letter-spacing: 0.18em;
+        color: var(--lav);
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+      }
+      .h-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        margin: 0 auto 1.8rem;
+        background: radial-gradient(circle at 35% 28%, #f5e6ff, #7c3aed);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.2rem;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        animation: haura 5s ease-in-out infinite;
+      }
+      .h-avatar:hover {
+        transform: scale(1.08);
+      }
+      @keyframes haura {
+        0%,
+        100% {
+          box-shadow:
+            0 0 50px rgba(196, 181, 253, 0.35),
+            0 0 100px rgba(124, 58, 237, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 0 90px rgba(196, 181, 253, 0.6),
+            0 0 180px rgba(124, 58, 237, 0.35);
+        }
+      }
+      h1.ht {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        line-height: 1.1;
+        margin-bottom: 0.8rem;
+        background: linear-gradient(
+          135deg,
+          #fff 20%,
+          #c4b5fd 60%,
+          #fda4af 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .h-sub {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1.25rem;
+        color: rgba(196, 181, 253, 0.75);
+        margin-bottom: 0.5rem;
+      }
+      .h-q {
+        font-family: "Sacramento", cursive;
+        font-size: 1.5rem;
+        color: rgba(253, 164, 175, 0.5);
+        margin-bottom: 2rem;
+      }
+      .hbtns {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+      }
+      .btn-p {
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        border: none;
+        color: #fff;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        cursor: pointer;
+        box-shadow: 0 4px 30px rgba(124, 58, 237, 0.5);
+        transition: all 0.3s ease;
+      }
+      .btn-p:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 40px rgba(124, 58, 237, 0.7);
+      }
+      .btn-g {
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(196, 181, 253, 0.25);
+        color: var(--lav);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.9rem;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+      }
+      .btn-g:hover {
+        background: rgba(196, 181, 253, 0.12);
+        transform: translateY(-3px);
+      }
+      .scroll-hint {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(196, 181, 253, 0.35);
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        animation: bounce 2s ease-in-out infinite;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateX(-50%) translateY(0);
+        }
+        50% {
+          transform: translateX(-50%) translateY(8px);
+        }
+      }
+
+      /* ── LOVE NOTES ── */
+      #love-notes {
+        padding: 5rem 1.5rem;
+        background: linear-gradient(
+          180deg,
+          #0a0612 0%,
+          #120a24 50%,
+          #0a0612 100%
+        );
+        position: relative;
+        overflow: hidden;
+      }
+      .ln-bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .ln-star {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(253, 164, 175, 0.4);
+        animation: twinkle var(--t) ease-in-out infinite var(--dl);
+      }
+      .ln-head {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+      .ln-eyebrow {
+        font-family: "Sacramento", cursive;
+        font-size: 2rem;
+        color: rgba(253, 164, 175, 0.6);
+        display: block;
+        margin-bottom: 0.5rem;
+      }
+      .ln-title {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(1.8rem, 4vw, 3rem);
+        background: linear-gradient(135deg, #fff, #fda4af 60%, #c4b5fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.8rem;
+      }
+      .ln-sub {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: rgba(196, 181, 253, 0.5);
+        font-size: 1rem;
+      }
+      .notes-carousel {
+        position: relative;
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      .note-card {
+        background: linear-gradient(
+          135deg,
+          rgba(253, 164, 175, 0.06),
+          rgba(196, 181, 253, 0.06)
+        );
+        border: 1px solid rgba(253, 164, 175, 0.15);
+        border-radius: 28px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        backdrop-filter: blur(20px);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.5s ease;
+        display: none;
+      }
+      .note-card.active {
+        display: block;
+        animation: noteIn 0.5s ease;
+      }
+      @keyframes noteIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .note-num {
+        font-family: "Sacramento", cursive;
+        font-size: 3.5rem;
+        color: rgba(253, 164, 175, 0.12);
+        position: absolute;
+        top: 0.5rem;
+        left: 1.2rem;
+        line-height: 1;
+      }
+      .note-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        display: block;
+      }
+      .note-text {
+        font-family: "Playfair Display", serif;
+        font-size: 1.15rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0.8rem;
+      }
+      .note-credit {
+        font-family: "Sacramento", cursive;
+        font-size: 1.3rem;
+        color: rgba(253, 164, 175, 0.6);
+      }
+      .note-tag {
+        display: inline-block;
+        margin-top: 0.8rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 12px;
+        background: rgba(253, 164, 175, 0.1);
+        border: 1px solid rgba(253, 164, 175, 0.15);
+        font-size: 0.72rem;
+        color: rgba(253, 164, 175, 0.7);
+        letter-spacing: 0.08em;
+      }
+      .note-nav {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+      .note-nav button {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(196, 181, 253, 0.08);
+        border: 1px solid rgba(196, 181, 253, 0.2);
+        color: var(--lav);
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .note-nav button:hover {
+        background: rgba(196, 181, 253, 0.18);
+        transform: scale(1.1);
+      }
+      .note-dots {
+        display: flex;
+        gap: 0.4rem;
+      }
+      .ndot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(196, 181, 253, 0.2);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .ndot.on {
+        background: var(--rose);
+        width: 18px;
+        border-radius: 3px;
+      }
+      .ln-quote-strip {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        max-width: 560px;
+        margin: 3rem auto 0;
+      }
+      .lqs {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 16px;
+        padding: 1.2rem;
+        text-align: center;
+      }
+      .lqs .ql {
+        font-family: "Sacramento", cursive;
+        font-size: 1.4rem;
+        color: rgba(253, 164, 175, 0.7);
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .lqs p {
+        font-size: 0.78rem;
+        color: rgba(196, 181, 253, 0.5);
+        line-height: 1.5;
+      }
+
+      /* ── DASHBOARD ── */
+      #dashboard {
+        padding: 0;
+        background: #0a0612;
+        min-height: 100vh;
+      }
+      .dash-top {
+        background: linear-gradient(
+          160deg,
+          #0d0820 0%,
+          #150d2e 40%,
+          #1a0a35 100%
+        );
+        padding: 2.2rem 1.5rem 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .dash-top::before {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(196, 181, 253, 0.07),
+          transparent 70%
+        );
+      }
+      .dash-top::after {
+        content: "";
+        position: absolute;
+        bottom: -40px;
+        left: -40px;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(253, 164, 175, 0.05),
+          transparent 70%
+        );
+      }
+      .dash-greeting {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        position: relative;
+        z-index: 1;
+      }
+      .dg-time {
+        font-family: "Sacramento", cursive;
+        font-size: 1.8rem;
+        color: rgba(253, 164, 175, 0.5);
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+      .dg-name {
+        font-family: "Playfair Display", serif;
+        font-size: 1.7rem;
+        color: #fff;
+        margin-bottom: 0.2rem;
+        background: linear-gradient(
+          135deg,
+          #fff 30%,
+          #c4b5fd 70%,
+          #fda4af 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .dg-date {
+        font-size: 0.78rem;
+        color: rgba(196, 181, 253, 0.4);
+        letter-spacing: 0.08em;
+      }
+      .sync-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 12px;
+        background: rgba(110, 231, 183, 0.07);
+        border: 1px solid rgba(110, 231, 183, 0.15);
+        font-size: 0.7rem;
+        color: var(--success);
+      }
+      .sync-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--success);
+        animation: pulse 2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* ════ GORGEOUS AI INSIGHT PANEL ════ */
+      .ai-panel-wrap {
+        position: relative;
+        margin-bottom: 1.2rem;
+        border-radius: 28px;
+        overflow: hidden;
+      }
+      /* Animated shimmer border */
+      .ai-panel-wrap::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 28px;
+        padding: 1.5px;
+        background: linear-gradient(135deg, #7c3aed, #c4b5fd, #fda4af, #7c3aed);
+        background-size: 300% 300%;
+        animation: borderShimmer 4s ease infinite;
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+      }
+      @keyframes borderShimmer {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      .ai-panel {
+        background: linear-gradient(
+          135deg,
+          rgba(30, 10, 60, 0.95),
+          rgba(59, 7, 100, 0.8),
+          rgba(20, 5, 45, 0.95)
+        );
+        border-radius: 28px;
+        padding: 1.4rem 1.3rem;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(30px);
+      }
+      /* Floating orbs inside panel */
+      .ai-panel::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(196, 181, 253, 0.15),
+          transparent 70%
+        );
+        animation: floatOrb 6s ease-in-out infinite;
+      }
+      .ai-panel::after {
+        content: "";
+        position: absolute;
+        bottom: -30px;
+        left: -30px;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(253, 164, 175, 0.1),
+          transparent 70%
+        );
+        animation: floatOrb 8s ease-in-out infinite reverse;
+      }
+      @keyframes floatOrb {
+        0%,
+        100% {
+          transform: translateY(0) scale(1);
+        }
+        50% {
+          transform: translateY(-12px) scale(1.1);
+        }
+      }
+      .ai-panel-header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 2;
+      }
+      /* Big beautiful AI orb */
+      .ai-orb-big {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #e9d5ff,
+          #7c3aed 60%,
+          #3b0764
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+        box-shadow:
+          0 0 25px rgba(124, 58, 237, 0.6),
+          0 0 60px rgba(196, 181, 253, 0.2);
+        animation: aiOrbPulse 3s ease-in-out infinite;
+        position: relative;
+      }
+      .ai-orb-big::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1px solid rgba(196, 181, 253, 0.3);
+        animation: orbRingAI 2s ease-in-out infinite;
+      }
+      @keyframes aiOrbPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 25px rgba(124, 58, 237, 0.6),
+            0 0 60px rgba(196, 181, 253, 0.2);
+          transform: scale(1);
+        }
+        50% {
+          box-shadow:
+            0 0 40px rgba(124, 58, 237, 0.9),
+            0 0 90px rgba(196, 181, 253, 0.35);
+          transform: scale(1.05);
+        }
+      }
+      @keyframes orbRingAI {
+        0% {
+          transform: scale(1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(1.5);
+          opacity: 0;
+        }
+      }
+      .ai-header-text {
+        flex: 1;
+      }
+      .ai-label-new {
+        font-size: 0.6rem;
+        color: rgba(196, 181, 253, 0.5);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-bottom: 0.15rem;
+      }
+      .ai-label-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--success);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      .ai-title-new {
+        font-family: "Playfair Display", serif;
+        font-size: 0.95rem;
+        color: #fff;
+      }
+      /* Insight text with typewriter feel */
+      .ai-txt-new {
+        position: relative;
+        z-index: 2;
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 1.08rem;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1rem;
+        padding: 0.8rem 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 14px;
+        border-left: 2px solid rgba(196, 181, 253, 0.4);
+      }
+      .ai-txt-new::before {
+        content: "✦";
+        color: rgba(196, 181, 253, 0.4);
+        margin-right: 0.4rem;
+        font-style: normal;
+        font-size: 0.8rem;
+      }
+      /* Chips row */
+      .ai-chips {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        position: relative;
+        z-index: 2;
+      }
+      .ai-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.22rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        letter-spacing: 0.06em;
+        border: 1px solid;
+        transition: all 0.3s ease;
+        cursor: default;
+      }
+      .ai-chip-lav {
+        background: rgba(196, 181, 253, 0.08);
+        border-color: rgba(196, 181, 253, 0.2);
+        color: var(--lav);
+      }
+      .ai-chip-rose {
+        background: rgba(253, 164, 175, 0.08);
+        border-color: rgba(253, 164, 175, 0.2);
+        color: var(--rose);
+      }
+      .ai-chip-gold {
+        background: rgba(251, 191, 36, 0.08);
+        border-color: rgba(251, 191, 36, 0.2);
+        color: var(--gold);
+      }
+      .ai-chip-mint {
+        background: rgba(110, 231, 183, 0.08);
+        border-color: rgba(110, 231, 183, 0.2);
+        color: var(--mint);
+      }
+      .ai-chip:hover {
+        transform: translateY(-2px) scale(1.05);
+      }
+      /* Refresh button */
+      .ai-refresh {
+        position: absolute;
+        top: 1.2rem;
+        right: 1.2rem;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(196, 181, 253, 0.08);
+        border: 1px solid rgba(196, 181, 253, 0.15);
+        color: rgba(196, 181, 253, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 3;
+      }
+      .ai-refresh:hover {
+        background: rgba(196, 181, 253, 0.15);
+        color: var(--lav);
+        transform: rotate(180deg);
+      }
+
+      /* ════ SCORE BAND ════ */
+      .score-band {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.25),
+          rgba(196, 181, 253, 0.1),
+          rgba(253, 164, 175, 0.05)
+        );
+        border: 1px solid rgba(196, 181, 253, 0.2);
+        border-radius: 28px;
+        padding: 1.6rem;
+        margin-bottom: 1.2rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .score-band::before {
+        content: "✦";
+        position: absolute;
+        top: 0.8rem;
+        right: 1.2rem;
+        font-size: 1.5rem;
+        color: rgba(196, 181, 253, 0.1);
+        animation: twinkle 3s ease-in-out infinite;
+      }
+      .sb-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .sb-score {
+        font-family: "Playfair Display", serif;
+        font-size: 3.5rem;
+        color: #fff;
+        line-height: 1;
+      }
+      .sb-right {
+        text-align: right;
+      }
+      .sb-label {
+        font-size: 0.7rem;
+        color: rgba(196, 181, 253, 0.4);
+        letter-spacing: 0.12em;
+        margin-bottom: 0.3rem;
+      }
+      .sb-rank {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        background: rgba(196, 181, 253, 0.08);
+        border: 1px solid rgba(196, 181, 253, 0.15);
+        font-size: 0.8rem;
+        color: var(--lav);
+      }
+      .xp-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        color: rgba(196, 181, 253, 0.4);
+        margin-bottom: 0.4rem;
+      }
+      .xp-track {
+        height: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .xp-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #7c3aed, #c4b5fd, #6ee7b7);
+        transition: width 0.8s ease;
+      }
+      .score-track {
+        height: 4px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 0.8rem;
+      }
+      .score-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #7c3aed, #c4b5fd);
+        transition: width 0.8s ease;
+      }
+
+      /* ════ STATS ROW ════ */
+      .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.6rem;
+        margin-bottom: 1.2rem;
+      }
+      .stat-chip {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.06),
+          rgba(196, 181, 253, 0.04)
+        );
+        border: 1px solid rgba(196, 181, 253, 0.15);
+        border-radius: 18px;
+        padding: 0.9rem 0.5rem;
+        text-align: center;
+        transition: all 0.2s ease;
+        cursor: default;
+      }
+      .stat-chip:hover {
+        transform: translateY(-2px);
+        border-color: rgba(196, 181, 253, 0.3);
+      }
+      .stat-num {
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        color: #fff;
+        line-height: 1;
+        background: linear-gradient(135deg, #fff, #c4b5fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .stat-lbl {
+        font-size: 0.62rem;
+        color: rgba(196, 181, 253, 0.4);
+        letter-spacing: 0.06em;
+        margin-top: 0.2rem;
+      }
+
+      /* ════ ALERTS ════ */
+      #alerts-panel {
+        margin-bottom: 1rem;
+      }
+      .alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.7rem;
+        padding: 0.75rem 1rem;
+        border-radius: 14px;
+        margin-bottom: 0.6rem;
+        border: 1px solid;
+        font-size: 0.8rem;
+        animation: slideIn 0.4s ease;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .alert-info {
+        background: rgba(196, 181, 253, 0.06);
+        border-color: rgba(196, 181, 253, 0.15);
+        color: rgba(196, 181, 253, 0.85);
+      }
+      .alert-warn {
+        background: rgba(252, 211, 77, 0.06);
+        border-color: rgba(252, 211, 77, 0.15);
+        color: var(--warn);
+      }
+      .alert-success {
+        background: rgba(110, 231, 183, 0.06);
+        border-color: rgba(110, 231, 183, 0.15);
+        color: var(--success);
+      }
+      .a-title {
+        font-weight: 500;
+        margin-bottom: 0.1rem;
+        color: #fff;
+      }
+
+      /* ════ GORGEOUS TABS ════ */
+      .tabs-scroll {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding: 0.8rem 1.5rem 1rem;
+        scrollbar-width: none;
+        position: relative;
+      }
+      .tabs-scroll::-webkit-scrollbar {
+        display: none;
+      }
+      .tab-btn {
+        flex-shrink: 0;
+        padding: 0.5rem 1.1rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        color: rgba(196, 181, 253, 0.5);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+        position: relative;
+        overflow: hidden;
+      }
+      .tab-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.3),
+          rgba(196, 181, 253, 0.1)
+        );
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        border-radius: 20px;
+      }
+      .tab-btn:hover::before {
+        opacity: 1;
+      }
+      .tab-btn:hover {
+        color: rgba(196, 181, 253, 0.9);
+        transform: translateY(-1px);
+        border-color: rgba(196, 181, 253, 0.2);
+      }
+      .tab-btn.on {
+        background: rgba(124, 58, 237, 0.25);
+        border-color: rgba(196, 181, 253, 0.3);
+        color: #fff;
+        box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+      }
+      .tab-btn.on::before {
+        opacity: 1;
+      }
+
+      /* ════ BEAUTIFUL BUTTONS ════ */
+      .gb {
+        width: 100%;
+        padding: 0.7rem;
+        background: linear-gradient(135deg, #7c3aed, #a78bfa, #c4b5fd);
+        background-size: 200% 200%;
+        border: none;
+        border-radius: 14px;
+        color: #fff;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 20px rgba(124, 58, 237, 0.4);
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.02em;
+      }
+      .gb::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -60%;
+        width: 40%;
+        height: 200%;
+        background: rgba(255, 255, 255, 0.15);
+        transform: skewX(-20deg);
+        transition: left 0.5s ease;
+      }
+      .gb:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(124, 58, 237, 0.6);
+        background-position: right center;
+      }
+      .gb:hover::before {
+        left: 120%;
+      }
+      .gb:active {
+        transform: scale(0.98);
+      }
+
+      .gbs {
+        padding: 0.38rem 0.9rem;
+        background: rgba(196, 181, 253, 0.08);
+        border: 1px solid rgba(196, 181, 253, 0.15);
+        border-radius: 10px;
+        color: var(--lav);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        margin: 0.2rem 0.2rem 0 0;
+        display: inline-block;
+        position: relative;
+        overflow: hidden;
+      }
+      .gbs:hover,
+      .gbs.on {
+        background: rgba(124, 58, 237, 0.25);
+        border-color: rgba(196, 181, 253, 0.3);
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(124, 58, 237, 0.3);
+      }
+      .gbs.rose {
+        border-color: rgba(253, 164, 175, 0.2);
+        color: rgba(253, 164, 175, 0.8);
+      }
+      .gbs.rose:hover,
+      .gbs.rose.on {
+        background: rgba(253, 164, 175, 0.1);
+        color: var(--rose);
+      }
+
+      /* water buttons */
+      .wgb {
+        padding: 0.5rem 1.1rem;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+      }
+      .wgb-add {
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.25),
+          rgba(96, 165, 250, 0.15)
+        );
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        color: #93c5fd;
+      }
+      .wgb-add:hover {
+        background: rgba(59, 130, 246, 0.35);
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      }
+      .wgb-rem {
+        background: rgba(248, 113, 113, 0.08);
+        border: 1px solid rgba(248, 113, 113, 0.15);
+        color: #f87171;
+      }
+      .wgb-rem:hover {
+        background: rgba(248, 113, 113, 0.15);
+        transform: scale(1.05);
+      }
+
+      /* workout tab buttons */
+      .wpt {
+        flex-shrink: 0;
+        padding: 0.38rem 0.8rem;
+        border-radius: 14px;
+        font-size: 0.72rem;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        border: 1px solid rgba(196, 181, 253, 0.12);
+        background: rgba(255, 255, 255, 0.03);
+        color: rgba(196, 181, 253, 0.5);
+      }
+      .wpt:hover {
+        background: rgba(251, 191, 36, 0.1);
+        border-color: rgba(251, 191, 36, 0.2);
+        color: rgba(251, 191, 36, 0.8);
+        transform: translateY(-1px);
+      }
+      .wpt.on {
+        background: rgba(251, 191, 36, 0.15);
+        border-color: rgba(251, 191, 36, 0.3);
+        color: #fbbf24;
+        box-shadow: 0 3px 10px rgba(251, 191, 36, 0.2);
+      }
+
+      /* prayer buttons */
+      .pbtn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.65rem 0.3rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 12px;
+        color: rgba(196, 181, 253, 0.6);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.68rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .pbtn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(196, 181, 253, 0.15),
+          rgba(124, 58, 237, 0.1)
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+      .pbtn:hover::before {
+        opacity: 1;
+      }
+      .pbtn:hover {
+        transform: translateY(-2px);
+        border-color: rgba(196, 181, 253, 0.25);
+        box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2);
+      }
+      .pbtn .pi {
+        font-size: 1.2rem;
+        position: relative;
+        z-index: 1;
+      }
+      .pbtn.done {
+        background: rgba(196, 181, 253, 0.12);
+        border-color: rgba(196, 181, 253, 0.3);
+        color: #fff;
+        box-shadow: 0 4px 20px rgba(124, 58, 237, 0.25);
+      }
+      .pbtn.done::before {
+        opacity: 1;
+      }
+      .pbtn.done .pcheck {
+        display: block;
+      }
+      .pcheck {
+        display: none;
+        font-size: 0.6rem;
+        color: var(--success);
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ── PANELS ── */
+      .tab-panel {
+        display: none;
+        padding: 0 1.5rem 2rem;
+      }
+      .tab-panel.on {
+        display: block;
+      }
+      .gc {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 22px;
+        padding: 1.3rem;
+        margin-bottom: 1rem;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .gc:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(124, 58, 237, 0.15);
+      }
+      .gc-head {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 0.8rem;
+      }
+      .gc-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      .gc-icon.purple {
+        background: rgba(124, 58, 237, 0.2);
+      }
+      .gc-icon.rose {
+        background: rgba(253, 164, 175, 0.12);
+      }
+      .gc-icon.mint {
+        background: rgba(110, 231, 183, 0.1);
+      }
+      .gc-icon.gold {
+        background: rgba(251, 191, 36, 0.1);
+      }
+      .gc-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.05rem;
+        color: #fff;
+      }
+      .gc-sub {
+        font-size: 0.72rem;
+        color: rgba(196, 181, 253, 0.45);
+        margin-top: 0.1rem;
+      }
+      .gi {
+        width: 100%;
+        padding: 0.6rem 0.9rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(196, 181, 253, 0.12);
+        border-radius: 10px;
+        color: #fff;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.82rem;
+        margin-bottom: 0.5rem;
+        outline: none;
+        transition: border 0.2s ease;
+      }
+      .gi:focus {
+        border-color: rgba(196, 181, 253, 0.35);
+        background: rgba(196, 181, 253, 0.06);
+      }
+      .gi::placeholder {
+        color: rgba(196, 181, 253, 0.3);
+      }
+      .gi option {
+        background: #1e0a3c;
+        color: #fff;
+      }
+      .li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 0;
+        border-bottom: 1px solid rgba(196, 181, 253, 0.06);
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.75);
+      }
+      .li:last-child {
+        border: none;
+      }
+      .lt {
+        font-size: 0.68rem;
+        color: rgba(196, 181, 253, 0.35);
+      }
+      .pill {
+        display: inline-block;
+        padding: 0.18rem 0.6rem;
+        border-radius: 10px;
+        font-size: 0.68rem;
+      }
+      .pill-g {
+        background: rgba(110, 231, 183, 0.1);
+        color: var(--success);
+      }
+      .pill-a {
+        background: rgba(252, 211, 77, 0.1);
+        color: var(--warn);
+      }
+      .pill-r {
+        background: rgba(248, 113, 113, 0.1);
+        color: var(--danger);
+      }
+      .pill-v {
+        background: rgba(196, 181, 253, 0.1);
+        color: var(--lav);
+      }
+      .streak-banner {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: linear-gradient(
+          135deg,
+          rgba(251, 191, 36, 0.08),
+          rgba(253, 164, 175, 0.06)
+        );
+        border: 1px solid rgba(251, 191, 36, 0.15);
+        border-radius: 16px;
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.8rem;
+      }
+      .streak-fire {
+        font-size: 1.6rem;
+      }
+      .streak-info {
+        flex: 1;
+      }
+      .streak-title {
+        font-size: 0.82rem;
+        color: #fff;
+        font-weight: 500;
+      }
+      .streak-sub {
+        font-size: 0.7rem;
+        color: rgba(196, 181, 253, 0.5);
+        margin-top: 0.1rem;
+      }
+      .streak-num {
+        font-family: "Playfair Display", serif;
+        font-size: 1.8rem;
+        color: var(--gold);
+      }
+      .week-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.3rem;
+        margin: 0.5rem 0;
+      }
+      .wday {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.08);
+        border-radius: 8px;
+        padding: 0.4rem 0.2rem;
+        text-align: center;
+      }
+      .wday-label {
+        font-size: 0.6rem;
+        color: rgba(196, 181, 253, 0.4);
+        margin-bottom: 0.25rem;
+      }
+      .wday-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin: 0 auto;
+      }
+
+      /* Sleep */
+      .sleep-hero {
+        background: linear-gradient(
+          160deg,
+          rgba(59, 7, 100, 0.4),
+          rgba(124, 58, 237, 0.15),
+          rgba(30, 10, 60, 0.5)
+        );
+        border: 1px solid rgba(196, 181, 253, 0.15);
+        border-radius: 28px;
+        padding: 1.6rem;
+        margin-bottom: 1rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .sleep-hero::before {
+        content: "🌙";
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        font-size: 5rem;
+        opacity: 0.06;
+      }
+      .sleep-moon-display {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        margin-bottom: 1.4rem;
+      }
+      .moon-orb {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 25%,
+          #e9d5ff,
+          #7c3aed 60%,
+          #3b0764
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        flex-shrink: 0;
+        box-shadow:
+          0 0 30px rgba(124, 58, 237, 0.4),
+          0 0 60px rgba(196, 181, 253, 0.1);
+        animation: haura 4s ease-in-out infinite;
+      }
+      .moon-info {
+        flex: 1;
+      }
+      .moon-info .mi-label {
+        font-size: 0.65rem;
+        color: rgba(196, 181, 253, 0.4);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+      }
+      .moon-info .mi-val {
+        font-family: "Playfair Display", serif;
+        font-size: 2rem;
+        color: #fff;
+        line-height: 1;
+      }
+      .moon-info .mi-sub {
+        font-size: 0.72rem;
+        color: rgba(196, 181, 253, 0.5);
+        margin-top: 0.2rem;
+      }
+      .sleep-time-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+        margin-bottom: 0.8rem;
+      }
+      .sleep-time-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 16px;
+        padding: 0.8rem;
+        text-align: center;
+      }
+      .stc-label {
+        font-size: 0.62rem;
+        color: rgba(196, 181, 253, 0.35);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+      }
+      .mood-row {
+        display: flex;
+        gap: 0.4rem;
+        margin-bottom: 0.6rem;
+        flex-wrap: wrap;
+      }
+      .mood-btn {
+        flex: 1;
+        min-width: 60px;
+        padding: 0.5rem 0.3rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        color: rgba(196, 181, 253, 0.6);
+        font-size: 0.72rem;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s ease;
+      }
+      .mood-btn.on {
+        background: rgba(124, 58, 237, 0.2);
+        border-color: rgba(196, 181, 253, 0.3);
+        color: #fff;
+      }
+      .sleep-insight-strip {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.8rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 0.2rem;
+      }
+      .sleep-insight-strip::-webkit-scrollbar {
+        display: none;
+      }
+      .sis-card {
+        flex-shrink: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.12),
+          rgba(196, 181, 253, 0.06)
+        );
+        border: 1px solid rgba(196, 181, 253, 0.12);
+        border-radius: 14px;
+        padding: 0.7rem 0.9rem;
+        min-width: 130px;
+      }
+      .sis-icon {
+        font-size: 1.1rem;
+        margin-bottom: 0.2rem;
+      }
+      .sis-title {
+        font-size: 0.7rem;
+        color: #fff;
+        font-weight: 500;
+        margin-bottom: 0.1rem;
+      }
+      .sis-val {
+        font-size: 0.65rem;
+        color: rgba(196, 181, 253, 0.5);
+      }
+      .sleep-log-entry {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.7rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(196, 181, 253, 0.07);
+        border-radius: 14px;
+        margin-bottom: 0.4rem;
+      }
+      .sle-moon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: rgba(124, 58, 237, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+      }
+      .sle-body {
+        flex: 1;
+      }
+      .sle-hrs {
+        font-family: "Playfair Display", serif;
+        font-size: 0.95rem;
+        color: #fff;
+      }
+      .sle-meta {
+        font-size: 0.65rem;
+        color: rgba(196, 181, 253, 0.4);
+        margin-top: 0.1rem;
+      }
+      .sle-badge {
+        font-size: 0.62rem;
+        padding: 0.15rem 0.5rem;
+        border-radius: 8px;
+      }
+      .sleep-phases {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.4rem;
+        margin-top: 0.8rem;
+      }
+      .sp-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(196, 181, 253, 0.08);
+        border-radius: 12px;
+        padding: 0.6rem 0.3rem;
+        text-align: center;
+      }
+      .sp-emoji {
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+      .sp-label {
+        font-size: 0.58rem;
+        color: rgba(196, 181, 253, 0.4);
+        letter-spacing: 0.06em;
+      }
+      .sp-val {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-top: 0.1rem;
+      }
+
+      /* Sugar */
+      .sugar-meter {
+        border-radius: 20px;
+        padding: 1.3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(
+          135deg,
+          rgba(248, 113, 113, 0.06),
+          rgba(252, 211, 77, 0.03)
+        );
+        border: 1px solid rgba(248, 113, 113, 0.12);
+      }
+      .sugar-gauge-wrap {
+        position: relative;
+        width: 140px;
+        height: 70px;
+        margin: 0 auto 0.8rem;
+        overflow: hidden;
+      }
+      .sugar-gauge-bg {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        border: 8px solid rgba(255, 255, 255, 0.06);
+        position: absolute;
+        top: 0;
+        clip-path: inset(0 0 50% 0);
+      }
+      .sugar-gauge-ctr {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+      }
+      .sg-num {
+        font-family: "Playfair Display", serif;
+        font-size: 1.6rem;
+        color: #fff;
+        line-height: 1;
+      }
+      .sg-unit {
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.35);
+        letter-spacing: 0.08em;
+      }
+      .sugar-zones {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin: 0.8rem 0;
+      }
+      .sz {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        padding: 0.6rem 0.5rem;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .sz-label {
+        font-size: 0.62rem;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.3rem;
+      }
+      .sz-val {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        color: #fff;
+      }
+      .sugar-track-bar {
+        height: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.06);
+        margin: 0.5rem 0;
+        position: relative;
+      }
+      .stb-fill {
+        height: 100%;
+        border-radius: 5px;
+        transition:
+          width 0.6s ease,
+          background 0.4s ease;
+      }
+      .sugar-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0.8rem 0;
+      }
+      .sch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.3rem 0.7rem;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        cursor: pointer;
+        border: 1px solid;
+        transition: all 0.2s ease;
+      }
+      .sch-g {
+        background: rgba(110, 231, 183, 0.06);
+        border-color: rgba(110, 231, 183, 0.15);
+        color: var(--success);
+      }
+      .sch-a {
+        background: rgba(252, 211, 77, 0.06);
+        border-color: rgba(252, 211, 77, 0.15);
+        color: var(--warn);
+      }
+      .sch-r {
+        background: rgba(248, 113, 113, 0.06);
+        border-color: rgba(248, 113, 113, 0.15);
+        color: var(--danger);
+      }
+      .sch:hover {
+        transform: scale(1.05);
+      }
+      .sugar-result-card {
+        border-radius: 16px;
+        padding: 1rem 1.1rem;
+        margin-top: 0.8rem;
+        border: 1px solid;
+        display: none;
+        animation: slideIn 0.4s ease;
+      }
+      .sugar-result-card.show {
+        display: block;
+      }
+      .src-name {
+        font-weight: 500;
+        font-size: 0.95rem;
+        color: #fff;
+        margin-bottom: 0.6rem;
+      }
+      .src-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin-bottom: 0.8rem;
+      }
+      .src-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.72rem;
+      }
+      .src-bar-label {
+        width: 60px;
+        color: rgba(255, 255, 255, 0.5);
+        flex-shrink: 0;
+      }
+      .src-bar-track {
+        flex: 1;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .src-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.6s ease 0.2s;
+      }
+      .src-bar-val {
+        width: 36px;
+        text-align: right;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .src-advice {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.65);
+        line-height: 1.6;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        padding-top: 0.7rem;
+      }
+      .src-swap {
+        background: rgba(110, 231, 183, 0.06);
+        border: 1px solid rgba(110, 231, 183, 0.1);
+        border-radius: 10px;
+        padding: 0.6rem 0.8rem;
+        margin-top: 0.6rem;
+        font-size: 0.75rem;
+        color: var(--success);
+      }
+      .detox-strip {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 12px;
+        padding: 0.8rem;
+        margin-top: 0.8rem;
+      }
+      .detox-icon {
+        font-size: 1.4rem;
+      }
+      .detox-info {
+        flex: 1;
+      }
+      .detox-label {
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 0.3rem;
+      }
+      .detox-bar {
+        height: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .detox-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--danger),
+          var(--warn),
+          var(--success)
+        );
+        transition: width 0.8s ease;
+      }
+      .detox-pct {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-left: 0.3rem;
+        width: 30px;
+        text-align: right;
+      }
+      .sugar-history {
+        margin-top: 0.8rem;
+      }
+      .sh-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .sh-item:last-child {
+        border: none;
+      }
+      .sh-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .sh-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .sh-name {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.75);
+      }
+      .sh-right {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      /* Skin/Hair */
+      .routine-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        padding: 0.8rem;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(196, 181, 253, 0.08);
+        border-radius: 14px;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .routine-step:hover {
+        background: rgba(196, 181, 253, 0.06);
+        transform: translateX(3px);
+      }
+      .routine-step.done {
+        background: rgba(110, 231, 183, 0.05);
+        border-color: rgba(110, 231, 183, 0.15);
+      }
+      .rs-icon {
+        font-size: 1.3rem;
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+      }
+      .rs-body {
+        flex: 1;
+      }
+      .rs-title {
+        font-size: 0.82rem;
+        color: #fff;
+        font-weight: 500;
+        margin-bottom: 0.15rem;
+      }
+      .rs-desc {
+        font-size: 0.72rem;
+        color: rgba(196, 181, 253, 0.5);
+        line-height: 1.4;
+      }
+      .rs-badge {
+        font-size: 0.62rem;
+        color: var(--success);
+        margin-top: 0.2rem;
+      }
+      .rs-check {
+        font-size: 0.8rem;
+        color: var(--success);
+        flex-shrink: 0;
+        align-self: center;
+      }
+
+      /* Workout */
+      .workout-banner {
+        background: linear-gradient(
+          135deg,
+          rgba(251, 191, 36, 0.08),
+          rgba(253, 164, 175, 0.05)
+        );
+        border: 1px solid rgba(251, 191, 36, 0.15);
+        border-radius: 22px;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .wb-icon {
+        font-size: 2rem;
+        flex-shrink: 0;
+      }
+      .wb-text .wb-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1rem;
+        color: #fff;
+        margin-bottom: 0.2rem;
+      }
+      .wb-text .wb-sub {
+        font-size: 0.72rem;
+        color: rgba(251, 191, 36, 0.6);
+        line-height: 1.4;
+      }
+      .workout-plan-tabs {
+        display: flex;
+        gap: 0.4rem;
+        margin-bottom: 0.8rem;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .workout-plan-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .workout-exercises {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 0.8rem;
+      }
+      .we-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 16px;
+        padding: 0.9rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .we-card:hover {
+        border-color: rgba(251, 191, 36, 0.25);
+        transform: translateX(3px);
+      }
+      .we-card.done-ex {
+        background: rgba(110, 231, 183, 0.05);
+        border-color: rgba(110, 231, 183, 0.15);
+      }
+      .we-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(251, 191, 36, 0.1);
+        border: 1px solid rgba(251, 191, 36, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        color: #fbbf24;
+        flex-shrink: 0;
+        font-family: "Playfair Display", serif;
+      }
+      .we-body {
+        flex: 1;
+      }
+      .we-name {
+        font-size: 0.85rem;
+        color: #fff;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+      }
+      .we-detail {
+        font-size: 0.72rem;
+        color: rgba(196, 181, 253, 0.5);
+        line-height: 1.4;
+      }
+      .we-badge {
+        font-size: 0.62rem;
+        color: rgba(251, 191, 36, 0.7);
+        margin-top: 0.2rem;
+        padding: 0.15rem 0.5rem;
+        background: rgba(251, 191, 36, 0.08);
+        border-radius: 6px;
+        display: inline-block;
+      }
+      .we-check {
+        font-size: 0.9rem;
+        color: var(--success);
+        flex-shrink: 0;
+        align-self: center;
+      }
+
+      /* Water */
+      .water-tank-wrap {
+        position: relative;
+        margin: 0 auto 1rem;
+        width: 140px;
+        height: 180px;
+      }
+      .water-tank {
+        width: 140px;
+        height: 180px;
+        border: 2px solid rgba(96, 165, 250, 0.3);
+        border-radius: 20px 20px 16px 16px;
+        background: rgba(255, 255, 255, 0.03);
+        overflow: hidden;
+        position: relative;
+      }
+      .water-fill {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(
+          0deg,
+          rgba(59, 130, 246, 0.6),
+          rgba(96, 165, 250, 0.3),
+          rgba(147, 197, 253, 0.2)
+        );
+        transition: height 1s ease;
+        border-radius: 0 0 14px 14px;
+      }
+      .water-fill::after {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: 0;
+        right: 0;
+        height: 16px;
+        background: rgba(147, 197, 253, 0.3);
+        border-radius: 50%;
+        animation: wave 2s ease-in-out infinite;
+      }
+      @keyframes wave {
+        0%,
+        100% {
+          transform: scaleX(1) translateY(0);
+        }
+        50% {
+          transform: scaleX(1.05) translateY(-3px);
+        }
+      }
+      .water-tank-label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Playfair Display", serif;
+        font-size: 2.8rem;
+        color: #fff;
+        font-weight: 600;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        z-index: 2;
+      }
+      .water-drops-row {
+        display: flex;
+        gap: 0.3rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 0.8rem 0;
+      }
+      .wdrop {
+        width: 34px;
+        height: 38px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        filter: saturate(0.3) brightness(0.7);
+      }
+      .wdrop.filled {
+        filter: saturate(1) brightness(1);
+        transform: scale(1.05);
+      }
+      .wdrop svg {
+        width: 100%;
+        height: 100%;
+      }
+      .water-glass-btns {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        margin: 0.6rem 0;
+      }
+      .water-milestone {
+        display: flex;
+        gap: 0.4rem;
+        justify-content: center;
+        margin: 0.5rem 0;
+        flex-wrap: wrap;
+      }
+      .wm {
+        padding: 0.2rem 0.6rem;
+        border-radius: 10px;
+        font-size: 0.65rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(96, 165, 250, 0.1);
+        color: rgba(147, 197, 253, 0.5);
+        transition: all 0.3s ease;
+      }
+      .wm.reached {
+        background: rgba(59, 130, 246, 0.12);
+        border-color: rgba(96, 165, 250, 0.25);
+        color: #93c5fd;
+      }
+      .water-tip-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        margin-top: 0.6rem;
+      }
+      .wtc {
+        background: linear-gradient(
+          135deg,
+          rgba(59, 130, 246, 0.07),
+          rgba(96, 165, 250, 0.03)
+        );
+        border: 1px solid rgba(96, 165, 250, 0.12);
+        border-radius: 14px;
+        padding: 0.8rem;
+        text-align: center;
+      }
+      .wtc-icon {
+        font-size: 1.3rem;
+        margin-bottom: 0.3rem;
+      }
+      .wtc-title {
+        font-size: 0.72rem;
+        color: #93c5fd;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+      }
+      .wtc-desc {
+        font-size: 0.65rem;
+        color: rgba(147, 197, 253, 0.5);
+        line-height: 1.4;
+      }
+
+      /* PCOS */
+      .pcos-hero-banner {
+        background: linear-gradient(
+          135deg,
+          rgba(253, 164, 175, 0.08),
+          rgba(196, 181, 253, 0.05)
+        );
+        border: 1px solid rgba(253, 164, 175, 0.15);
+        border-radius: 24px;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        text-align: center;
+      }
+      .phb-title {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        color: #fff;
+        margin-bottom: 0.3rem;
+      }
+      .phb-sub {
+        font-size: 0.72rem;
+        color: rgba(253, 164, 175, 0.6);
+        line-height: 1.5;
+      }
+      .pcos-food-category {
+        margin-bottom: 1rem;
+      }
+      .pfc-label {
+        font-size: 0.65rem;
+        color: rgba(196, 181, 253, 0.4);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      .pfc-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(196, 181, 253, 0.08);
+      }
+      .pcos-food-grid-new {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.4rem;
+      }
+      .pfc-item {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 14px;
+        padding: 0.7rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        transition: all 0.2s ease;
+      }
+      .pfc-item:hover {
+        border-color: rgba(253, 164, 175, 0.2);
+        transform: translateY(-1px);
+      }
+      .pfc-emoji {
+        font-size: 1.3rem;
+        flex-shrink: 0;
+      }
+      .pfc-info .pfc-name {
+        font-size: 0.78rem;
+        color: #fff;
+        font-weight: 500;
+        margin-bottom: 0.1rem;
+      }
+      .pfc-info .pfc-why {
+        font-size: 0.62rem;
+        color: rgba(196, 181, 253, 0.45);
+        line-height: 1.3;
+      }
+      .pcos-meal-plan {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .pm-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(196, 181, 253, 0.1);
+        border-radius: 16px;
+        padding: 0.8rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+      }
+      .pm-time {
+        width: 52px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .pm-time .pt-label {
+        font-size: 0.58rem;
+        color: rgba(196, 181, 253, 0.35);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .pm-time .pt-time {
+        font-family: "Playfair Display", serif;
+        font-size: 0.85rem;
+        color: var(--lav);
+      }
+      .pm-content {
+        flex: 1;
+      }
+      .pm-name {
+        font-size: 0.82rem;
+        color: #fff;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+      }
+      .pm-desc {
+        font-size: 0.68rem;
+        color: rgba(196, 181, 253, 0.45);
+        line-height: 1.4;
+      }
+      .pm-tags {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+        margin-top: 0.3rem;
+      }
+      .pm-tag {
+        font-size: 0.58rem;
+        padding: 0.1rem 0.4rem;
+        border-radius: 6px;
+        background: rgba(253, 164, 175, 0.08);
+        border: 1px solid rgba(253, 164, 175, 0.12);
+        color: rgba(253, 164, 175, 0.7);
+      }
+
+      /* Prayer */
+      .prayer-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .spirit-note {
+        border: 1px solid rgba(196, 181, 253, 0.2);
+        border-radius: 18px;
+        padding: 1.5rem;
+        text-align: center;
+        background: linear-gradient(
+          135deg,
+          rgba(45, 27, 105, 0.8),
+          rgba(59, 7, 100, 0.7)
+        );
+        display: none;
+        animation: fadeUp 0.4s ease;
+        margin-top: 0.8rem;
+        backdrop-filter: blur(20px);
+      }
+      .spirit-note.show {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .arabic {
+        font-size: 1.8rem;
+        color: var(--lav);
+        margin-bottom: 0.4rem;
+      }
+      .meaning {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        color: rgba(196, 181, 253, 0.75);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .heatmap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        margin-top: 0.5rem;
+      }
+      .hc {
+        width: 13px;
+        height: 13px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .hc.d1 {
+        background: rgba(196, 181, 253, 0.15);
+      }
+      .hc.d2 {
+        background: rgba(196, 181, 253, 0.35);
+      }
+      .hc.d3 {
+        background: rgba(196, 181, 253, 0.6);
+      }
+      .hc.d4 {
+        background: var(--lav);
+      }
+      .ring-w {
+        position: relative;
+        width: 70px;
+        height: 70px;
+        flex-shrink: 0;
+      }
+      .ring-svg {
+        transform: rotate(-90deg);
+      }
+      .ring-track {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.06);
+      }
+      .ring-prog {
+        fill: none;
+        stroke-linecap: round;
+        stroke-dasharray: 188;
+        transition: stroke-dashoffset 0.8s ease;
+      }
+      .ring-ctr {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+
+      /* Sep */
+      .sep {
+        text-align: center;
+        margin: 1.2rem 0;
+        position: relative;
+      }
+      .sep::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: rgba(196, 181, 253, 0.08);
+      }
+      .sep span {
+        position: relative;
+        padding: 0 0.8rem;
+        background: #0a0612;
+        font-family: "Playfair Display", serif;
+        color: rgba(196, 181, 253, 0.4);
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+      }
+      .wtip {
+        background: rgba(196, 181, 253, 0.04);
+        border-left: 2px solid rgba(196, 181, 253, 0.25);
+        border-radius: 0 10px 10px 0;
+        padding: 0.65rem 0.9rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.8rem;
+      }
+      .wtip strong {
+        color: var(--lav);
+        font-size: 0.75rem;
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+
+      /* Toast/Celeb */
+      .toast-wrap {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 9900;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .toast {
+        background: rgba(30, 10, 60, 0.95);
+        border: 1px solid rgba(196, 181, 253, 0.2);
+        border-radius: 14px;
+        padding: 0.7rem 1.1rem;
+        font-size: 0.82rem;
+        color: #fff;
+        backdrop-filter: blur(20px);
+        animation:
+          toastIn 0.3s ease,
+          toastOut 0.3s ease 3.7s forwards;
+        max-width: 280px;
+      }
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateX(16px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes toastOut {
+        to {
+          opacity: 0;
+          transform: translateX(16px);
+        }
+      }
+      .celeb-wrap {
+        position: fixed;
+        inset: 0;
+        z-index: 9800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.75);
+        backdrop-filter: blur(12px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .celeb-wrap.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .celeb-box {
+        background: linear-gradient(
+          135deg,
+          rgba(30, 10, 60, 0.97),
+          rgba(59, 7, 100, 0.95)
+        );
+        border: 1px solid rgba(196, 181, 253, 0.2);
+        border-radius: 28px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        max-width: 300px;
+        margin: 1rem;
+        animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      @keyframes popIn {
+        from {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .celeb-box h3 {
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        color: var(--lav);
+        margin: 0.5rem 0;
+      }
+      .celeb-box p {
+        color: rgba(196, 181, 253, 0.75);
+        font-size: 0.85rem;
+        margin-bottom: 1.2rem;
+        line-height: 1.5;
+      }
+      footer {
+        text-align: center;
+        padding: 2rem;
+        color: rgba(196, 181, 253, 0.2);
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-size: 0.82rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div class="lp-wrap" id="lpWrap"></div>
+      <div class="loader-orb">🌸</div>
+      <div class="load-bar-wrap"><div class="load-bar"></div></div>
+      <div class="load-txt" id="ltxt">Awakening your discipline…</div>
+      <div class="load-q">"You are being built, not broken."</div>
+    </div>
+
+    <div class="toast-wrap" id="toasts"></div>
+
+    <div class="celeb-wrap" id="celeb">
+      <div class="celeb-box">
+        <div style="font-size: 3rem" id="celebEmoji">✨</div>
+        <h3 id="celebTitle">Mashallah!</h3>
+        <p id="celebMsg">Keep going!</p>
+        <button class="gb" onclick="closeceleb()">Continue ✦</button>
+      </div>
+    </div>
+
+    <div id="app">
+      <section id="hero">
+        <div class="h-stars" id="hstars"></div>
+        <div class="h-glow"></div>
+        <div class="hero-inner">
+          <div class="h-badge">✦ Bebo — Self-Discipline OS ✦</div>
+          <div class="h-avatar">🌸</div>
+          <h1 class="ht">Build Your Discipline.<br />Design Your Life.</h1>
+          <p class="h-sub">"Not a tracker. A system that transforms you."</p>
+          <p class="h-q">every small step is a prayer answered ✨</p>
+          <div class="hbtns">
+            <button class="btn-p" onclick="goTo('love-notes')">
+              Begin Your Journey ✦
+            </button>
+            <button class="btn-g" onclick="goTo('dashboard')">
+              Open Dashboard →
+            </button>
+          </div>
+        </div>
+        <div class="scroll-hint">
+          <span>✦</span
+          ><span style="font-size: 0.65rem; letter-spacing: 0.18em"
+            >scroll down</span
+          >
+        </div>
+      </section>
+
+      <section id="love-notes">
+        <div class="ln-bg" id="lnbg"></div>
+        <div class="ln-head">
+          <span class="ln-eyebrow">from someone who believes in you</span>
+          <div class="ln-title">Keep Going, Beautiful Soul ✨</div>
+          <p class="ln-sub">Notes written just for you — read one every day</p>
+        </div>
+        <div class="notes-carousel">
+          <div class="note-card active" data-n="0">
+            <div class="note-num">01</div>
+            <span class="note-icon">🌸</span>
+            <p class="note-text">
+              "The girl who drinks her water, logs her prayer, and chooses rest
+              over rush — she is already winning. You don't need to be perfect.
+              You just need to keep going. And you are."
+            </p>
+            <div class="note-credit">— For you, always 💜</div>
+            <span class="note-tag">ON CONSISTENCY</span>
+          </div>
+          <div class="note-card" data-n="1">
+            <div class="note-num">02</div>
+            <span class="note-icon">🌙</span>
+            <p class="note-text">
+              "Your body is not your enemy. Your PCOS, your skin, your hair —
+              they are asking for love, not war. Give them rhythm, give them
+              care, and watch how they bloom for you."
+            </p>
+            <div class="note-credit">— your biggest supporter 💜</div>
+            <span class="note-tag">ON HEALING</span>
+          </div>
+          <div class="note-card" data-n="2">
+            <div class="note-num">03</div>
+            <span class="note-icon">☀️</span>
+            <p class="note-text">
+              "That ice cream you had? You logged it. That workout you did? You
+              showed up. Every single small act of discipline is building the
+              woman you're becoming. She is stunning, by the way."
+            </p>
+            <div class="note-credit">— so proud of you 💜</div>
+            <span class="note-tag">ON PROGRESS</span>
+          </div>
+          <div class="note-card" data-n="3">
+            <div class="note-num">04</div>
+            <span class="note-icon">🕌</span>
+            <p class="note-text">
+              "Every Fajr you wake up for, every prayer you offer — Allah sees
+              it. And so do I. You are a girl who remembers her Creator even
+              when life is hard. That is the most beautiful thing."
+            </p>
+            <div class="note-credit">— with love and dua 💜</div>
+            <span class="note-tag">ON FAITH</span>
+          </div>
+          <div class="note-card" data-n="4">
+            <div class="note-num">05</div>
+            <span class="note-icon">💧</span>
+            <p class="note-text">
+              "On days when everything feels too heavy — drink a glass of water,
+              say Alhamdulillah, and just do the next smallest thing. That's
+              enough. You are enough. Just as you are, right now."
+            </p>
+            <div class="note-credit">— believing in you always 💜</div>
+            <span class="note-tag">ON HARD DAYS</span>
+          </div>
+          <div class="note-card" data-n="5">
+            <div class="note-num">06</div>
+            <span class="note-icon">🌿</span>
+            <p class="note-text">
+              "Healing isn't linear. You'll miss days. You'll eat the sugar,
+              skip the workout, stay up late. And the next morning, you will
+              begin again. That beginning again is your superpower."
+            </p>
+            <div class="note-credit">— forever in your corner 💜</div>
+            <span class="note-tag">ON RESILIENCE</span>
+          </div>
+          <div class="note-card" data-n="6">
+            <div class="note-num">07</div>
+            <span class="note-icon">✨</span>
+            <p class="note-text">
+              "Imagine yourself six months from now — clearer skin, balanced
+              hormones, a body that feels strong, a spirit that feels aligned.
+              She exists. And every log you make today is a letter to her."
+            </p>
+            <div class="note-credit">— writing your future with you 💜</div>
+            <span class="note-tag">ON YOUR FUTURE SELF</span>
+          </div>
+          <div class="note-nav">
+            <button onclick="prevNote()">←</button>
+            <div class="note-dots" id="noteDots"></div>
+            <button onclick="nextNote()">→</button>
+          </div>
+        </div>
+        <div class="ln-quote-strip">
+          <div class="lqs">
+            <span class="ql">"Discipline is love"</span>
+            <p>
+              Choosing your future self over your present comfort is the deepest
+              form of self-love.
+            </p>
+          </div>
+          <div class="lqs">
+            <span class="ql">"Small wins stack"</span>
+            <p>
+              One glass of water. One prayer. One step. It's never nothing —
+              it's always everything.
+            </p>
+          </div>
+          <div class="lqs">
+            <span class="ql">"Your body heals"</span>
+            <p>
+              Given consistency and kindness, your body knows how to come back
+              to balance. Trust it.
+            </p>
+          </div>
+          <div class="lqs">
+            <span class="ql">"Allah is watching"</span>
+            <p>
+              Every silent effort you make — He sees it. It is never wasted.
+              Never unseen. Never forgotten.
+            </p>
+          </div>
+        </div>
+        <div style="text-align: center; margin-top: 2.5rem">
+          <button class="btn-p" onclick="goTo('dashboard')">
+            Now let's track your day ✦
+          </button>
+        </div>
+      </section>
+
+      <div id="dashboard">
+        <div class="dash-top">
+          <div class="dash-greeting">
+            <span class="dg-time" id="greetTime">Good morning ☀️</span>
+            <div class="dg-name">Bebo Your Noor Dashboard ✦</div>
+            <div class="dg-date" id="greetDate"></div>
+            <div
+              id="liveClock"
+              style="
+                font-family: &quot;Playfair Display&quot;, serif;
+                font-size: 1.5rem;
+                color: rgba(196, 181, 253, 0.6);
+                letter-spacing: 0.08em;
+                margin: 0.3rem 0 0.1rem;
+              "
+            ></div>
+            <div
+              style="
+                margin-top: 0.4rem;
+                display: flex;
+                gap: 0.4rem;
+                justify-content: center;
+                flex-wrap: wrap;
+              "
+            >
+              <span class="sync-pill"
+                ><span class="sync-dot"></span> Synced to Google Sheets</span
+              >
+              <span
+                class="sync-pill"
+                style="
+                  background: rgba(253, 164, 175, 0.07);
+                  border-color: rgba(253, 164, 175, 0.15);
+                  color: var(--rose);
+                "
+                >🌸 PCOS Care Mode</span
+              >
+            </div>
+          </div>
+
+          <!-- ════ GORGEOUS AI INSIGHT PANEL ════ -->
+          <div class="ai-panel-wrap">
+            <div class="ai-panel">
+              <button class="ai-refresh" onclick="setAI()" title="New insight">
+                ↻
+              </button>
+              <div class="ai-panel-header">
+                <div class="ai-orb-big">🧠</div>
+                <div class="ai-header-text">
+                  <div class="ai-label-new">
+                    <span class="ai-label-dot"></span>
+                    AI DAILY INSIGHT
+                  </div>
+                  <div class="ai-title-new">Your Noor Intelligence ✦</div>
+                </div>
+              </div>
+              <div class="ai-txt-new" id="aiTxt">
+                Loading your personalized insight…
+              </div>
+              <div class="ai-chips" id="aiChips">
+                <span class="ai-chip ai-chip-lav">🌸 PCOS Care</span>
+                <span class="ai-chip ai-chip-rose">💧 Hydration</span>
+                <span class="ai-chip ai-chip-gold">⚡ Energy</span>
+                <span class="ai-chip ai-chip-mint">✨ Healing</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="alerts-panel"></div>
+
+          <div class="score-band">
+            <div class="sb-row">
+              <div>
+                <div
+                  style="
+                    font-size: 0.62rem;
+                    color: rgba(196, 181, 253, 0.4);
+                    letter-spacing: 0.14em;
+                    margin-bottom: 0.3rem;
+                  "
+                >
+                  DISCIPLINE SCORE
+                </div>
+                <div class="sb-score" id="scoreNum">0</div>
+                <div
+                  style="
+                    font-size: 0.65rem;
+                    color: rgba(196, 181, 253, 0.35);
+                    margin-top: 0.2rem;
+                  "
+                >
+                  points today
+                </div>
+              </div>
+              <div class="sb-right">
+                <div class="sb-label">TODAY'S RANK</div>
+                <div class="sb-rank" id="rankBadge">🥉 Beginner</div>
+                <div
+                  style="
+                    font-size: 0.62rem;
+                    color: rgba(196, 181, 253, 0.3);
+                    margin-top: 0.3rem;
+                  "
+                >
+                  Keep going, Bebo 💜
+                </div>
+              </div>
+            </div>
+            <div class="xp-row">
+              <span>✦ XP Progress</span><span id="xpLbl">0 XP</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+            </div>
+            <div class="score-track" style="margin-top: 0.6rem">
+              <div class="score-fill" id="scoreFill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-chip">
+              <div class="stat-num" id="qs-water">0</div>
+              <div class="stat-lbl">💧 WATER</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-num" id="qs-prayer">0/5</div>
+              <div class="stat-lbl">🕌 PRAYERS</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-num" id="qs-sugar">0g</div>
+              <div class="stat-lbl">🍬 SUGAR</div>
+            </div>
+            <div class="stat-chip">
+              <div class="stat-num" id="qs-meals">0</div>
+              <div class="stat-lbl">🍽 MEALS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs-scroll">
+          <button class="tab-btn on" onclick="switchTab('sleep', this)">
+            💤 Sleep
+          </button>
+          <button class="tab-btn" onclick="switchTab('sugar', this)">
+            🍬 Sugar
+          </button>
+          <button class="tab-btn" onclick="switchTab('skin', this)">
+            🌿 Skin
+          </button>
+          <button class="tab-btn" onclick="switchTab('water', this)">
+            💧 Water
+          </button>
+          <button class="tab-btn" onclick="switchTab('workout', this)">
+            🏋️ Workout
+          </button>
+          <button class="tab-btn" onclick="switchTab('food', this)">
+            🍽 Food
+          </button>
+          <button class="tab-btn" onclick="switchTab('pcos', this)">
+            🌸 PCOS
+          </button>
+          <button class="tab-btn" onclick="switchTab('prayer', this)">
+            🕌 Prayer
+          </button>
+          <button class="tab-btn" onclick="switchTab('hair', this)">
+            💆 Hair
+          </button>
+        </div>
+
+        <!-- SLEEP -->
+        <div class="tab-panel on" id="tab-sleep">
+          <div class="sleep-hero">
+            <div class="sleep-moon-display">
+              <div class="moon-orb">🌙</div>
+              <div class="moon-info">
+                <div class="mi-label">Last Night's Sleep</div>
+                <div class="mi-val" id="sleepLastHrs">— h</div>
+                <div class="mi-sub" id="sleepLastQuality">
+                  Log tonight to see analysis ✨
+                </div>
+              </div>
+            </div>
+            <div class="sleep-time-row">
+              <div class="sleep-time-card">
+                <div class="stc-label">🌙 Bedtime</div>
+                <input
+                  class="gi"
+                  type="time"
+                  id="sleepStart"
+                  title="Bedtime"
+                  style="
+                    background: transparent;
+                    border: none;
+                    text-align: center;
+                    font-family: &quot;Playfair Display&quot;, serif;
+                    font-size: 1.4rem;
+                    color: #fff;
+                    padding: 0.2rem;
+                    margin: 0;
+                  "
+                />
+              </div>
+              <div class="sleep-time-card">
+                <div class="stc-label">☀️ Wake Up</div>
+                <input
+                  class="gi"
+                  type="time"
+                  id="sleepEnd"
+                  title="Wake time"
+                  style="
+                    background: transparent;
+                    border: none;
+                    text-align: center;
+                    font-family: &quot;Playfair Display&quot;, serif;
+                    font-size: 1.4rem;
+                    color: #fff;
+                    padding: 0.2rem;
+                    margin: 0;
+                  "
+                />
+              </div>
+            </div>
+            <div
+              style="
+                font-size: 0.68rem;
+                color: rgba(196, 181, 253, 0.4);
+                letter-spacing: 0.1em;
+                margin-bottom: 0.4rem;
+              "
+            >
+              HOW DID YOU WAKE UP?
+            </div>
+            <div class="mood-row">
+              <button class="mood-btn on" onclick="selMood(this, 'rested')">
+                😊<br /><span style="font-size: 0.6rem">Rested</span>
+              </button>
+              <button class="mood-btn" onclick="selMood(this, 'okay')">
+                😐<br /><span style="font-size: 0.6rem">Okay</span>
+              </button>
+              <button class="mood-btn" onclick="selMood(this, 'tired')">
+                😴<br /><span style="font-size: 0.6rem">Tired</span>
+              </button>
+              <button class="mood-btn" onclick="selMood(this, 'unwell')">
+                😰<br /><span style="font-size: 0.6rem">Unwell</span>
+              </button>
+            </div>
+            <button class="gb" onclick="logSleep()">✦ Analyze My Sleep</button>
+            <div id="sleepResult" style="margin-top: 0.8rem"></div>
+          </div>
+          <div class="gc" style="padding: 1.2rem">
+            <div
+              style="
+                font-size: 0.65rem;
+                color: rgba(196, 181, 253, 0.4);
+                letter-spacing: 0.12em;
+                margin-bottom: 0.8rem;
+              "
+            >
+              SLEEP INSIGHTS
+            </div>
+            <div class="sleep-insight-strip">
+              <div class="sis-card">
+                <div class="sis-icon">🎯</div>
+                <div class="sis-title">Ideal Bedtime</div>
+                <div class="sis-val">10 – 10:30 PM</div>
+              </div>
+              <div class="sis-card">
+                <div class="sis-icon">⏰</div>
+                <div class="sis-title">Goal Duration</div>
+                <div class="sis-val">7 – 8 hours</div>
+              </div>
+              <div class="sis-card">
+                <div class="sis-icon">🌸</div>
+                <div class="sis-title">PCOS Benefit</div>
+                <div class="sis-val">Balances cortisol</div>
+              </div>
+              <div class="sis-card">
+                <div class="sis-icon">✨</div>
+                <div class="sis-title">Skin Repair</div>
+                <div class="sis-val">Peaks 11PM–3AM</div>
+              </div>
+            </div>
+            <div class="sleep-phases" style="margin-top: 1rem">
+              <div class="sp-card">
+                <span class="sp-emoji">💤</span>
+                <div class="sp-label">LIGHT</div>
+                <div class="sp-val">~20%</div>
+              </div>
+              <div class="sp-card">
+                <span class="sp-emoji">🌊</span>
+                <div class="sp-label">DEEP</div>
+                <div class="sp-val">~25%</div>
+              </div>
+              <div class="sp-card">
+                <span class="sp-emoji">🌙</span>
+                <div class="sp-label">REM</div>
+                <div class="sp-val">~20%</div>
+              </div>
+              <div class="sp-card">
+                <span class="sp-emoji">🔄</span>
+                <div class="sp-label">CYCLES</div>
+                <div class="sp-val">4–6</div>
+              </div>
+            </div>
+            <div class="alert alert-info" style="margin-top: 0.8rem">
+              <span>💡</span>
+              <div>
+                <div class="a-title">Sleep & PCOS</div>
+                Poor sleep raises cortisol → spikes insulin → worsens PCOS. 7–8h
+                sleep is a free medicine.
+              </div>
+            </div>
+          </div>
+          <div class="gc" style="padding: 1.2rem">
+            <div
+              style="
+                font-size: 0.65rem;
+                color: rgba(196, 181, 253, 0.4);
+                letter-spacing: 0.12em;
+                margin-bottom: 0.8rem;
+              "
+            >
+              SLEEP LOG
+            </div>
+            <div id="sleepLog"></div>
+          </div>
+        </div>
+
+        <!-- SUGAR -->
+        <div class="tab-panel" id="tab-sugar">
+          <div class="sugar-meter">
+            <div
+              style="
+                text-align: center;
+                font-family: &quot;Playfair Display&quot;, serif;
+                font-size: 0.9rem;
+                color: rgba(255, 255, 255, 0.5);
+                letter-spacing: 0.1em;
+                margin-bottom: 0.8rem;
+              "
+            >
+              DAILY SUGAR METER
+            </div>
+            <div class="sugar-gauge-wrap">
+              <div class="sugar-gauge-bg"></div>
+              <canvas
+                id="gaugeCanvas"
+                width="140"
+                height="70"
+                style="position: absolute; top: 0; left: 0"
+              ></canvas>
+              <div class="sugar-gauge-ctr">
+                <div class="sg-num" id="gaugeNum">0</div>
+                <div class="sg-unit">of 25g limit</div>
+              </div>
+            </div>
+            <div class="sugar-zones">
+              <div class="sz">
+                <div class="sz-label" style="color: var(--success)">SAFE</div>
+                <div class="sz-val" id="sz-safe">0g</div>
+              </div>
+              <div class="sz">
+                <div class="sz-label" style="color: var(--warn)">MODERATE</div>
+                <div class="sz-val" id="sz-mod">0g</div>
+              </div>
+              <div class="sz">
+                <div class="sz-label" style="color: var(--danger)">OVER</div>
+                <div class="sz-val" id="sz-over">0g</div>
+              </div>
+            </div>
+            <div
+              style="
+                font-size: 0.68rem;
+                display: flex;
+                justify-content: space-between;
+                color: rgba(255, 255, 255, 0.3);
+                margin-bottom: 0.3rem;
+              "
+            >
+              <span>0g</span><span>⚡ 12g</span><span>⚠ 20g</span
+              ><span>🔴 25g</span>
+            </div>
+            <div class="sugar-track-bar">
+              <div class="stb-fill" id="sugarBarFill" style="width: 0%"></div>
+            </div>
+            <div class="detox-strip">
+              <div class="detox-icon">🧹</div>
+              <div class="detox-info">
+                <div class="detox-label">
+                  DETOX METER — Daily sugar budget remaining
+                </div>
+                <div class="detox-bar">
+                  <div
+                    class="detox-fill"
+                    id="detoxFill"
+                    style="width: 100%"
+                  ></div>
+                </div>
+              </div>
+              <div class="detox-pct" id="detoxPct">100%</div>
+            </div>
+          </div>
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon rose">🍬</div>
+              <div>
+                <div class="gc-title">Log Sugar Intake</div>
+                <div class="gc-sub">No full cuts — just mindful tracking</div>
+              </div>
+            </div>
+            <div
+              style="
+                font-size: 0.72rem;
+                color: rgba(196, 181, 253, 0.4);
+                margin-bottom: 0.5rem;
+                letter-spacing: 0.06em;
+              "
+            >
+              QUICK LOG — tap to add
+            </div>
+            <div class="sugar-chips" id="sugarChips"></div>
+            <div class="sep"><span>or search below</span></div>
+            <input
+              class="gi"
+              type="text"
+              id="sugarItem"
+              placeholder="Type food name (e.g. ice cream, mithai, chai)"
+            />
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem">
+              <select class="gi" id="sugarAmt" style="flex: 1">
+                <option value="">Portion size</option>
+                <option value="small">Small (half / 1 scoop)</option>
+                <option value="medium">Medium (1 cup / 1 piece)</option>
+                <option value="large">Large (2+ cups / full)</option>
+              </select>
+              <select class="gi" id="sugarTime" style="flex: 1">
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="evening">Evening</option>
+                <option value="night">Night</option>
+              </select>
+            </div>
+            <button class="gb" onclick="logSugar()">Analyze & Log ✦</button>
+            <div class="sugar-result-card" id="sugarResultCard">
+              <div class="src-name" id="src-name">—</div>
+              <div class="src-bars" id="src-bars"></div>
+              <div class="src-advice" id="src-advice"></div>
+              <div class="src-swap" id="src-swap"></div>
+            </div>
+            <div class="sep"><span>Today's Log</span></div>
+            <div id="sugarHistory" class="sugar-history"></div>
+          </div>
+        </div>
+
+        <!-- SKIN -->
+        <div class="tab-panel" id="tab-skin">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon mint">🌿</div>
+              <div>
+                <div class="gc-title">Natural Skin Recovery</div>
+                <div class="gc-sub">Less products. More healing.</div>
+              </div>
+            </div>
+            <div class="streak-banner">
+              <div class="streak-fire">🔥</div>
+              <div class="streak-info">
+                <div class="streak-title">Skin Routine Streak</div>
+                <div class="streak-sub">Consecutive days with full routine</div>
+              </div>
+              <div class="streak-num" id="skinStreak">0</div>
+            </div>
+            <div
+              style="
+                font-size: 0.7rem;
+                color: rgba(196, 181, 253, 0.4);
+                letter-spacing: 0.08em;
+                margin-bottom: 0.4rem;
+              "
+            >
+              THIS WEEK
+            </div>
+            <div class="week-grid" id="skinWeekGrid"></div>
+            <div class="sep">
+              <span>Today's Routine — tap each step to log</span>
+            </div>
+            <div id="skinRoutineSteps"></div>
+            <div class="sep"><span>Skin Science Tips</span></div>
+            <div id="skinTipsEl"></div>
+            <div class="sep"><span>Log History</span></div>
+            <div id="skinLogEl"></div>
+          </div>
+        </div>
+
+        <!-- WATER -->
+        <div class="tab-panel" id="tab-water">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon" style="background: rgba(59, 130, 246, 0.1)">
+                💧
+              </div>
+              <div>
+                <div class="gc-title">Hydration Intelligence</div>
+                <div class="gc-sub">Your aura depends on it 💙</div>
+              </div>
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 1.2rem;
+                margin: 0.4rem 0 0.8rem;
+              "
+            >
+              <div class="water-tank-wrap">
+                <div class="water-tank">
+                  <div
+                    class="water-fill"
+                    id="waterFillEl"
+                    style="height: 0%"
+                  ></div>
+                </div>
+                <div class="water-tank-label" id="waterNum">0</div>
+              </div>
+              <div style="flex: 1">
+                <div
+                  style="
+                    font-size: 0.65rem;
+                    color: rgba(147, 197, 253, 0.5);
+                    letter-spacing: 0.1em;
+                    margin-bottom: 0.3rem;
+                  "
+                >
+                  DAILY GOAL
+                </div>
+                <div
+                  style="
+                    font-family: &quot;Playfair Display&quot;, serif;
+                    font-size: 1.8rem;
+                    color: #fff;
+                  "
+                  id="waterGoalDisplay"
+                >
+                  0 / 8
+                </div>
+                <div
+                  style="
+                    font-size: 0.72rem;
+                    color: rgba(147, 197, 253, 0.5);
+                    margin: 0.2rem 0 0.6rem;
+                  "
+                  id="waterMsg"
+                >
+                  Drink your first glass now! 🌊
+                </div>
+                <div class="water-milestone" id="waterMilestones">
+                  <div class="wm" data-at="2">2 💧</div>
+                  <div class="wm" data-at="4">4 💧</div>
+                  <div class="wm" data-at="6">6 💧</div>
+                  <div class="wm" data-at="8">8 🌸</div>
+                </div>
+              </div>
+            </div>
+            <div
+              style="
+                font-size: 0.62rem;
+                color: rgba(147, 197, 253, 0.4);
+                letter-spacing: 0.1em;
+                text-align: center;
+                margin-bottom: 0.4rem;
+              "
+            >
+              TAP TO TRACK EACH GLASS
+            </div>
+            <div class="water-drops-row" id="waterDropsRow"></div>
+            <div class="water-glass-btns">
+              <button class="wgb wgb-add" onclick="addWater(1)">
+                + 1 Glass
+              </button>
+              <button class="wgb wgb-add" onclick="addWater(2)">
+                + 2 Glasses
+              </button>
+              <button class="wgb wgb-rem" onclick="removeWater()">− 1</button>
+            </div>
+            <div class="sep"><span>Morning Drinks for PCOS</span></div>
+            <div class="water-tip-cards">
+              <div class="wtc">
+                <div class="wtc-icon">🌿</div>
+                <div class="wtc-title">Chia Seed Water</div>
+                <div class="wtc-desc">
+                  1 tbsp chia soaked 15 min. First drink of the day. Supports
+                  digestion & PCOS.
+                </div>
+              </div>
+              <div class="wtc">
+                <div class="wtc-icon">🍂</div>
+                <div class="wtc-title">Cinnamon Water</div>
+                <div class="wtc-desc">
+                  1 stick boiled, cooled. Before breakfast. Regulates blood
+                  sugar naturally.
+                </div>
+              </div>
+              <div class="wtc">
+                <div class="wtc-icon">🌱</div>
+                <div class="wtc-title">Spearmint Tea</div>
+                <div class="wtc-desc">
+                  Anti-androgenic. Reduces facial hair growth. 2 cups/day shown
+                  effective.
+                </div>
+              </div>
+              <div class="wtc">
+                <div class="wtc-icon">🥥</div>
+                <div class="wtc-title">Coconut Water</div>
+                <div class="wtc-desc">
+                  Natural electrolytes. Low sugar, hydrating. Better than
+                  packaged juice.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WORKOUT -->
+        <div class="tab-panel" id="tab-workout">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon gold">🏋️</div>
+              <div>
+                <div class="gc-title">PCOS Workout Engine</div>
+                <div class="gc-sub">
+                  Home workouts designed for your hormones
+                </div>
+              </div>
+            </div>
+            <div class="workout-banner">
+              <div class="wb-icon">💪</div>
+              <div class="wb-text">
+                <div class="wb-title">Strength Training = Best for PCOS</div>
+                <div class="wb-sub">
+                  Builds muscle → improves insulin sensitivity → balances
+                  testosterone naturally. 3–4x per week is ideal.
+                </div>
+              </div>
+            </div>
+            <div
+              style="
+                font-size: 0.65rem;
+                color: rgba(196, 181, 253, 0.4);
+                letter-spacing: 0.1em;
+                margin-bottom: 0.5rem;
+              "
+            >
+              CHOOSE YOUR WORKOUT
+            </div>
+            <div class="workout-plan-tabs" id="workoutPlanTabs">
+              <button
+                class="wpt on"
+                onclick="showWorkoutPlan('strength', this)"
+              >
+                💪 Strength
+              </button>
+              <button class="wpt" onclick="showWorkoutPlan('yoga', this)">
+                🧘 Yoga PCOS
+              </button>
+              <button class="wpt" onclick="showWorkoutPlan('cardio', this)">
+                🏃 Low-Impact
+              </button>
+              <button class="wpt" onclick="showWorkoutPlan('hiit', this)">
+                ⚡ Gentle HIIT
+              </button>
+              <button class="wpt" onclick="showWorkoutPlan('pilates', this)">
+                🌸 Pilates
+              </button>
+            </div>
+            <div class="workout-exercises" id="workoutExercisesEl"></div>
+            <div id="workoutTipsEl" style="margin-bottom: 0.5rem"></div>
+            <div class="sep"><span>Log Session</span></div>
+            <select class="gi" id="workoutType">
+              <option value="">Workout type</option>
+              <option value="Strength Training (Home)">
+                💪 Strength Training (Home)
+              </option>
+              <option value="Yoga / PCOS Flow">🧘 Yoga / PCOS Flow</option>
+              <option value="Low-Impact Cardio">🏃 Low-Impact Cardio</option>
+              <option value="Gentle HIIT">⚡ Gentle HIIT</option>
+              <option value="Pilates">🌸 Pilates</option>
+              <option value="Brisk Walk">🚶 Brisk Walk</option>
+              <option value="Dance / Zumba">💃 Dance / Zumba</option>
+            </select>
+            <select class="gi" id="workoutDur">
+              <option value="">Duration</option>
+              <option value="10">10 min — Quick burst</option>
+              <option value="20">20 min — Solid session</option>
+              <option value="30">30 min — Great workout</option>
+              <option value="45">45 min — Power session</option>
+              <option value="60">60 min — Champion! 🏆</option>
+            </select>
+            <select class="gi" id="workoutEnergy">
+              <option value="">How was your energy?</option>
+              <option value="high">High energy 💪</option>
+              <option value="medium">Medium energy 😊</option>
+              <option value="low">Low energy 😴</option>
+            </select>
+            <button class="gb" onclick="logWorkout()">Log Workout ✦</button>
+            <div id="workoutLogEl" style="margin-top: 0.8rem"></div>
+          </div>
+        </div>
+
+        <!-- FOOD -->
+        <div class="tab-panel" id="tab-food">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon purple">🍽</div>
+              <div>
+                <div class="gc-title">Meal Timing</div>
+                <div class="gc-sub">Log meals. Eat on time. Walk after.</div>
+              </div>
+            </div>
+            <div class="alert alert-warn">
+              <span>☀️</span>
+              <div>
+                <div class="a-title">Breakfast by 8–11 AM</div>
+                Skipping breakfast spikes cortisol & worsens PCOS. Please eat on
+                time.
+              </div>
+            </div>
+            <div class="alert alert-warn">
+              <span>🌙</span>
+              <div>
+                <div class="a-title">Dinner by 9–11 PM</div>
+                Late eating disrupts insulin, sleep, and weight. Finish dinner
+                2h before bed.
+              </div>
+            </div>
+            <div class="sep"><span>Log Meal</span></div>
+            <select class="gi" id="mealType">
+              <option value="">Meal type</option>
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snack">Snack</option>
+            </select>
+            <input
+              class="gi"
+              type="text"
+              id="mealDesc"
+              placeholder="What did you eat?"
+            />
+            <input class="gi" type="time" id="mealTime" />
+            <button class="gb" onclick="logMeal()">Log Meal ✦</button>
+            <div id="mealLogEl" style="margin-top: 0.8rem"></div>
+            <div class="sep"><span>Post-Meal Walk</span></div>
+            <div class="alert alert-success">
+              <span>🚶</span>
+              <div>
+                <div class="a-title">Walk 10–20 min after eating</div>
+                Aids digestion, blood sugar, and PCOS management. Even 10 min is
+                powerful.
+              </div>
+            </div>
+            <button class="gbs on" onclick="markWalk()" id="walkBtn">
+              Mark Walk Done ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- PCOS -->
+        <div class="tab-panel" id="tab-pcos">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon rose">🌸</div>
+              <div>
+                <div class="gc-title">PCOS Healing Hub</div>
+                <div class="gc-sub">
+                  Indian foods that balance your hormones
+                </div>
+              </div>
+            </div>
+            <div class="pcos-hero-banner">
+              <div class="phb-title">Your Healing Kitchen 🍱</div>
+              <div class="phb-sub">
+                Every meal is medicine. These foods work with your body,<br />not
+                against it. Eat them with love. 💜
+              </div>
+            </div>
+            <div class="alert alert-info">
+              <span>🌿</span>
+              <div>
+                <div class="a-title">Daily PCOS Essentials</div>
+                Chia seed water (morning) • Cinnamon water (before breakfast) •
+                Methi seeds • Spearmint tea (2 cups)
+              </div>
+            </div>
+            <div class="sep">
+              <span>PCOS Healing Foods — Indian Kitchen</span>
+            </div>
+            <div id="pcosFoodGrid"></div>
+            <div class="sep"><span>Full Day Indian Meal Plan</span></div>
+            <div id="pcosMealsEl"></div>
+            <div class="sep"><span>Reduce These</span></div>
+            <div class="alert alert-warn">
+              <span>⚠️</span>
+              <div>
+                <div class="a-title">Limit for PCOS management</div>
+                White sugar • Maida (refined flour) • Excess dairy • Packaged
+                snacks • Cold drinks • Fried food • White rice (switch to
+                brown/small portions)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRAYER -->
+        <div class="tab-panel" id="tab-prayer">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon purple">🕌</div>
+              <div>
+                <div class="gc-title">Spiritual Alignment</div>
+                <div class="gc-sub">Five prayers. One heart. Click to log.</div>
+              </div>
+            </div>
+            <div class="streak-banner">
+              <div class="streak-fire">✨</div>
+              <div class="streak-info">
+                <div class="streak-title">Prayer Streak</div>
+                <div class="streak-sub">Days with all 5 prayers completed</div>
+              </div>
+              <div class="streak-num" id="prayerStreak">0</div>
+            </div>
+            <div class="prayer-grid" id="prayerGrid"></div>
+            <div class="spirit-note" id="spiritNote"></div>
+            <div class="sep"><span>Today's Progress</span></div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+              "
+            >
+              <div class="ring-w">
+                <svg
+                  class="ring-svg"
+                  width="70"
+                  height="70"
+                  viewBox="0 0 70 70"
+                >
+                  <circle
+                    class="ring-track"
+                    cx="35"
+                    cy="35"
+                    r="30"
+                    stroke-width="6"
+                  />
+                  <circle
+                    class="ring-prog"
+                    id="prayerRing"
+                    cx="35"
+                    cy="35"
+                    r="30"
+                    stroke-width="6"
+                    stroke="var(--lav)"
+                    stroke-dashoffset="188"
+                  />
+                </svg>
+                <div class="ring-ctr" id="prayerRingTxt">0/5</div>
+              </div>
+              <div>
+                <div
+                  style="font-size: 0.88rem; color: #fff; margin-bottom: 0.3rem"
+                >
+                  Today's Prayers
+                </div>
+                <div
+                  style="font-size: 0.75rem; color: rgba(196, 181, 253, 0.4)"
+                  id="prayerStatusMsg"
+                >
+                  Keep going — every prayer counts.
+                </div>
+              </div>
+            </div>
+            <div class="sep"><span>This Week</span></div>
+            <div class="week-grid" id="prayerWeekGrid"></div>
+            <div class="sep"><span>30-Day Heatmap</span></div>
+            <div class="heatmap" id="prayerHeatmap"></div>
+            <div class="sep"><span>Dua of the Day</span></div>
+            <div
+              class="spirit-note show"
+              id="duaOfDay"
+              style="margin-top: 0"
+            ></div>
+          </div>
+        </div>
+
+        <!-- HAIR -->
+        <div class="tab-panel" id="tab-hair">
+          <div class="gc">
+            <div class="gc-head">
+              <div class="gc-icon mint">💆</div>
+              <div>
+                <div class="gc-title">Haircare Intelligence</div>
+                <div class="gc-sub">Simple, consistent care always wins.</div>
+              </div>
+            </div>
+            <div class="streak-banner">
+              <div class="streak-fire">💆</div>
+              <div class="streak-info">
+                <div class="streak-title">Hair Care Streak</div>
+                <div class="streak-sub">
+                  Consecutive days with any hair care
+                </div>
+              </div>
+              <div class="streak-num" id="hairStreak">0</div>
+            </div>
+            <div
+              style="
+                font-size: 0.7rem;
+                color: rgba(196, 181, 253, 0.4);
+                letter-spacing: 0.08em;
+                margin-bottom: 0.4rem;
+              "
+            >
+              THIS WEEK
+            </div>
+            <div class="week-grid" id="hairWeekGrid"></div>
+            <div class="sep">
+              <span>Today's Hair Routine — tap to log</span>
+            </div>
+            <div id="hairRoutineSteps"></div>
+            <div class="sep"><span>Hair Science Tips</span></div>
+            <div id="hairTipsEl"></div>
+            <div class="sep"><span>Log History</span></div>
+            <div id="hairLogEl"></div>
+          </div>
+        </div>
+
+        <footer>
+          "Discipline is choosing between what you want now and what you want
+          most."<br />Bebo — Your Self-Discipline OS ✦ Data saved locally
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      const SCRIPT_URL =
+        "https://script.google.com/macros/s/AKfycbxTUzZQw78pFohJ5bkA1mB2H7GUpxOKz7-C4bDY5ael6CFAKOEd5VQdrzOF44bt8oaTuQ/exec";
+
+      let S = {
+        score: 0,
+        xp: 0,
+        water: 0,
+        totalSugar: 0,
+        prayers: {
+          Fajr: false,
+          Dhuhr: false,
+          Asr: false,
+          Maghrib: false,
+          Isha: false,
+        },
+        sleepLog: [],
+        sugarLog: [],
+        mealLog: [],
+        workoutLog: [],
+        skinLog: [],
+        hairLog: [],
+        skinDone: {},
+        hairDone: {},
+        walkDone: false,
+        lastDay: "",
+        prayerStreak: 0,
+        skinStreak: 0,
+        hairStreak: 0,
+        weekData: {},
+      };
+      loadS();
+
+      // ═══ LOADER ═══
+      const ltxts = [
+        "Awakening your discipline…",
+        "Building your system…",
+        "Preparing your best version…",
+        "Aligning your energy…",
+        "Almost there…",
+      ];
+      let lti = 0;
+      const ltEl = document.getElementById("ltxt");
+      const ltInt = setInterval(() => {
+        lti = (lti + 1) % ltxts.length;
+        ltEl.textContent = ltxts[lti];
+      }, 700);
+      const lpw = document.getElementById("lpWrap");
+      for (let i = 0; i < 35; i++) {
+        const p = document.createElement("div");
+        p.className = "lp";
+        const sz = 3 + Math.random() * 14,
+          hue = 260 + Math.random() * 60;
+        p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;background:hsl(${hue},70%,70%);--d:${3 + Math.random() * 5}s;--dl:${Math.random() * 3}s`;
+        lpw.appendChild(p);
+      }
+      setTimeout(() => {
+        clearInterval(ltInt);
+        const l = document.getElementById("loader");
+        l.classList.add("out");
+        setTimeout(() => {
+          l.style.display = "none";
+          document.getElementById("app").classList.add("on");
+          initApp();
+        }, 900);
+      }, 3200);
+
+      // ═══ STARS ═══
+      ["hstars", "lnbg"].forEach((id, ii) => {
+        const el = document.getElementById(id);
+        const cnt = ii === 0 ? 70 : 40;
+        for (let i = 0; i < cnt; i++) {
+          const s = document.createElement("div");
+          s.className = ii === 0 ? "star" : "ln-star";
+          const sz =
+            ii === 0
+              ? Math.random() < 0.2
+                ? 3
+                : Math.random() < 0.4
+                  ? 2
+                  : 1
+              : 1 + Math.random() * 2;
+          s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;--t:${2 + Math.random() * 5}s;--dl:${Math.random() * 4}s`;
+          el.appendChild(s);
+        }
+      });
+
+      function goTo(id) {
+        document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+      }
+
+      // ═══ LOVE NOTES ═══
+      let noteIdx = 0;
+      const notes = document.querySelectorAll(".note-card");
+      const dotsEl = document.getElementById("noteDots");
+      notes.forEach((_, i) => {
+        const d = document.createElement("div");
+        d.className = "ndot" + (i === 0 ? " on" : "");
+        d.onclick = () => showNote(i);
+        dotsEl.appendChild(d);
+      });
+      function showNote(i) {
+        notes.forEach((n) => n.classList.remove("active"));
+        document
+          .querySelectorAll(".ndot")
+          .forEach((d) => d.classList.remove("on"));
+        noteIdx = ((i % notes.length) + notes.length) % notes.length;
+        notes[noteIdx].classList.add("active");
+        dotsEl.querySelectorAll(".ndot")[noteIdx].classList.add("on");
+      }
+      function nextNote() {
+        showNote(noteIdx + 1);
+      }
+      function prevNote() {
+        showNote(noteIdx - 1);
+      }
+      setInterval(nextNote, 6000);
+
+      // ═══ INIT ═══
+      function initApp() {
+        setGreet();
+        setAI();
+        renderAlerts();
+        renderScore();
+        updateQuickStats();
+        renderSleepLog();
+        renderSugarDisplay();
+        renderMealLog();
+        renderWorkoutLog();
+        renderSkinSection();
+        renderHairSection();
+        renderPrayers();
+        renderPCOS();
+        renderWorkoutTips();
+        renderWorkoutExercises();
+        renderWater();
+        setInterval(renderAlerts, 60000);
+        const h = new Date().getHours();
+        if (h >= 6 && h <= 9)
+          setTimeout(
+            () =>
+              toast(
+                "🌿 Morning reminder: Chia seed water + cinnamon water now!",
+              ),
+            4000,
+          );
+      }
+
+      function setGreet() {
+        const now = new Date();
+        const h = now.getHours();
+        const g =
+          h < 12
+            ? "Good morning Bebozii ☀️"
+            : h < 17
+              ? "Good afternoon Bebozii 🌤"
+              : h < 21
+                ? "Good evening Bebozii 🌙"
+                : "Good night Bebozii 🌌";
+        const greetEl = document.getElementById("greetTime");
+        const dateEl = document.getElementById("greetDate");
+        const clockEl = document.getElementById("liveClock");
+        if (greetEl) greetEl.textContent = g;
+        if (dateEl)
+          dateEl.textContent = now.toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          });
+        const hh12 = String(now.getHours() % 12 || 12).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+        const ampm = now.getHours() >= 12 ? "PM" : "AM";
+        if (clockEl) clockEl.textContent = `${hh12}:${mm}:${ss} ${ampm}`;
+      }
+      setInterval(setGreet, 1000);
+
+      const insights = [
+        "Your consistency is building something beautiful. Every small action today is a brick in your future.",
+        "Low energy today? Start with water and 10 deep breaths. Let the momentum build gently.",
+        "Your body and hormones respond to rhythm. Keep your meal timings consistent — it makes a huge difference.",
+        "Sleep + water + movement + prayer = your daily reset system. Even 3 out of 4 is progress.",
+        "PCOS heals slowly but surely. Trust the process. Your body is not broken — it is blooming.",
+        "You are doing better than you think. The fact that you are here, tracking, trying — that is everything.",
+        "Celebrate small wins today. One glass of water. One prayer. It all counts.",
+        "Your skin is healing. Your hormones are balancing. Trust the process — it takes time but it is working.",
+        "Consistency over perfection, always. A small action done daily beats a perfect action done once.",
+        "Every sip of water, every step you take — your future self is watching and saying thank you.",
+      ];
+
+      const chipSets = [
+        [
+          { t: "🌸 PCOS Care", c: "lav" },
+          { t: "💧 Hydration", c: "rose" },
+          { t: "⚡ Energy", c: "gold" },
+          { t: "✨ Healing", c: "mint" },
+        ],
+        [
+          { t: "🧘 Rest Well", c: "lav" },
+          { t: "🍽 Eat On Time", c: "gold" },
+          { t: "🚶 Walk After", c: "mint" },
+          { t: "🌿 Herbs", c: "rose" },
+        ],
+        [
+          { t: "💪 Strength", c: "gold" },
+          { t: "🕌 Prayer", c: "lav" },
+          { t: "🌙 Sleep", c: "rose" },
+          { t: "🫀 Hormones", c: "mint" },
+        ],
+        [
+          { t: "🍋 Detox", c: "mint" },
+          { t: "🌾 Low GI", c: "gold" },
+          { t: "💜 Self Love", c: "lav" },
+          { t: "🌺 Bloom", c: "rose" },
+        ],
+      ];
+
+      function setAI() {
+        const h = new Date().getHours();
+        const p =
+          h < 12
+            ? "Good morning! 🌅 "
+            : h < 17
+              ? "Good afternoon! ☀️ "
+              : "Good evening! 🌙 ";
+        const txt = document.getElementById("aiTxt");
+        const chips = document.getElementById("aiChips");
+        txt.style.opacity = "0";
+        txt.style.transform = "translateY(6px)";
+        setTimeout(() => {
+          txt.textContent =
+            p + insights[Math.floor(Math.random() * insights.length)];
+          txt.style.transition = "all .5s ease";
+          txt.style.opacity = "1";
+          txt.style.transform = "none";
+        }, 200);
+        const chipSet = chipSets[Math.floor(Math.random() * chipSets.length)];
+        chips.innerHTML = chipSet
+          .map((c) => `<span class="ai-chip ai-chip-${c.c}">${c.t}</span>`)
+          .join("");
+      }
+
+      function renderAlerts() {
+        const h = new Date().getHours(),
+          as = [];
+        if (h >= 7 && h < 9)
+          as.push({
+            t: "warn",
+            i: "🍽",
+            ti: "Breakfast time!",
+            m: "Eat within the next 30 mins. A nourishing start prevents cortisol spikes and PCOS flare-ups.",
+          });
+        if (h >= 13 && h < 14)
+          as.push({
+            t: "warn",
+            i: "🍱",
+            ti: "Lunch time!",
+            m: "Don't skip lunch. Your body needs fuel mid-day — especially important for PCOS management.",
+          });
+        if (h >= 19 && h < 20)
+          as.push({
+            t: "warn",
+            i: "🌙",
+            ti: "Dinner time",
+            m: "Keep it light. Finish eating at least 2 hours before sleep for better digestion and rest.",
+          });
+        if (h >= 8 && h < 9)
+          as.push({
+            t: "info",
+            i: "🌿",
+            ti: "Morning drinks",
+            m: "Chia seed water + cinnamon water now — best time for PCOS support and blood sugar control!",
+          });
+        if (S.water < 3 && h >= 12)
+          as.push({
+            t: "warn",
+            i: "💧",
+            ti: `Low hydration — only ${S.water} glass(es) today`,
+            m: "Your skin, hormones, and energy all need water. Drink up!",
+          });
+        document.getElementById("alerts-panel").innerHTML = as
+          .map(
+            (a) =>
+              `<div class="alert alert-${a.t}"><span>${a.i}</span><div><div class="a-title">${a.ti}</div>${a.m}</div></div>`,
+          )
+          .join("");
+      }
+
+      function renderScore() {
+        document.getElementById("scoreNum").textContent = S.score;
+        document.getElementById("scoreFill").style.width =
+          Math.min(100, S.score) + "%";
+        document.getElementById("xpFill").style.width = (S.xp % 100) + "%";
+        document.getElementById("xpLbl").textContent = S.xp + " XP";
+        let r = "🥉 Beginner";
+        if (S.score >= 80) r = "🧘 Monk Elite";
+        else if (S.score >= 60) r = "💜 Discipline Master";
+        else if (S.score >= 40) r = "🥈 Rising Star";
+        else if (S.score >= 20) r = "🥉 On Track";
+        document.getElementById("rankBadge").textContent = r;
+      }
+      function addScore(pts, xp) {
+        S.score = Math.min(100, S.score + pts);
+        S.xp += xp || pts;
+        renderScore();
+        saveS();
+      }
+      function updateQuickStats() {
+        document.getElementById("qs-water").textContent = S.water;
+        document.getElementById("qs-prayer").textContent =
+          Object.values(S.prayers).filter(Boolean).length + "/5";
+        document.getElementById("qs-sugar").textContent = S.totalSugar + "g";
+        document.getElementById("qs-meals").textContent = S.mealLog.length;
+      }
+      function switchTab(id, btn) {
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => p.classList.remove("on"));
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("on"));
+        document.getElementById("tab-" + id).classList.add("on");
+        btn.classList.add("on");
+      }
+
+      // ═══ SLEEP ═══
+      let wakeFeeling = "rested";
+      function selMood(btn, m) {
+        wakeFeeling = m;
+        document
+          .querySelectorAll(".tab-panel.on .gbs")
+          .forEach((b) => b.classList.remove("on"));
+        btn.classList.add("on");
+      }
+      function logSleep() {
+        const s = document.getElementById("sleepStart").value,
+          e = document.getElementById("sleepEnd").value;
+        if (!s || !e) {
+          toast("⚠️ Enter both bedtime and wake time");
+          return;
+        }
+        let sd = new Date("2000-01-01 " + s),
+          ed = new Date("2000-01-01 " + e);
+        if (ed <= sd) ed = new Date("2000-01-02 " + e);
+        const hrs = (ed - sd) / 3600000,
+          h = Math.floor(hrs),
+          m = Math.round((hrs - h) * 60);
+        let q, em, adv, pts;
+        if (hrs < 5) {
+          q = "Very Poor aur soo lo";
+          em = "😰";
+          adv =
+            "Only " +
+            h +
+            "h " +
+            m +
+            "m — very little sleep. Try sleeping by 10pm. Your body needs 7–9 hours to regulate hormones and heal skin.";
+          pts = 1;
+        } else if (hrs < 6.5) {
+          q = "Below Optimal";
+          em = "😕";
+          adv =
+            h +
+            "h " +
+            m +
+            "m — a little short. Aim to add 1 more hour tonight. Consistent 7–8h helps PCOS, mood, and skin enormously.";
+          pts = 2;
+        } else if (hrs <= 9) {
+          q = "Good";
+          em = "😊";
+          adv =
+            "Alhamdulillah! " +
+            h +
+            "h " +
+            m +
+            "m — well done. Consistent sleep like this supports hormones, reduces cortisol, and improves skin clarity.";
+          pts = 4;
+        } else {
+          q = "Too Long";
+          em = "😴";
+          adv =
+            h +
+            "h " +
+            m +
+            "m — a little long. Try keeping a consistent schedule. Too much sleep can cause grogginess and disrupt your circadian rhythm.";
+          pts = 2;
+        }
+        document.getElementById("sleepResult").innerHTML =
+          `<div class="alert alert-${pts >= 3 ? "success" : "warn"}"><span>${em}</span><div><div class="a-title">${h}h ${m}m — ${q}</div>${adv}</div></div>`;
+        const entry = {
+          s,
+          e,
+          hrs: hrs.toFixed(1),
+          q,
+          feel: wakeFeeling,
+          t: tn(),
+        };
+        S.sleepLog.unshift(entry);
+        renderSleepLog();
+        addScore(pts, 5);
+        syncSheets("Sleep", entry);
+        if (pts >= 3)
+          showCeleb(
+            "😊",
+            "Sleep logged!",
+            "Alhamdulillah! A good night's rest is half your health won. ✨",
+          );
+        else toast("💤 Logged — " + q + ". Try to improve tonight.");
+        saveS();
+        updateQuickStats();
+      }
+      function renderSleepLog() {
+        const el = document.getElementById("sleepLog");
+        if (!S.sleepLog.length) {
+          el.innerHTML =
+            '<div style="color:rgba(196,181,253,.3);font-size:.8rem;text-align:center;padding:1rem">No sleep logs yet — log your first night ✨</div>';
+          return;
+        }
+        const qColors = {
+          Good: "pill-g",
+          "Very Poor": "pill-r",
+          "Below Optimal": "pill-a",
+          "Too Long": "pill-a",
+        };
+        el.innerHTML = S.sleepLog
+          .slice(0, 5)
+          .map(
+            (e) =>
+              `<div class="sleep-log-entry"><div class="sle-moon">${parseFloat(e.hrs) >= 7 ? "😊" : parseFloat(e.hrs) >= 5 ? "😐" : "😴"}</div><div class="sle-body"><div class="sle-hrs">${e.hrs}h — <span style="font-size:.75rem;color:rgba(196,181,253,.6)">${e.q}</span></div><div class="sle-meta">${e.s} → ${e.e} · Felt ${e.feel} · ${e.t}</div></div><span class="pill sle-badge ${qColors[e.q] || "pill-v"}">${e.q === "Good" ? "✓" : "→"}</span></div>`,
+          )
+          .join("");
+        if (S.sleepLog[0]) {
+          document.getElementById("sleepLastHrs").textContent =
+            S.sleepLog[0].hrs + "h";
+          document.getElementById("sleepLastQuality").textContent =
+            S.sleepLog[0].q + " sleep ✨";
+        }
+      }
+
+      // ═══ SUGAR ═══
+      const SUGAR_DB = {
+        "ice cream": { cal: 137, sugar: 14, fat: 7, carbs: 22 },
+        gelato: { cal: 160, sugar: 18, fat: 8, carbs: 24 },
+        kulfi: { cal: 120, sugar: 18, fat: 6, carbs: 19 },
+        chai: { cal: 60, sugar: 8, fat: 2, carbs: 10 },
+        "cold drink": { cal: 140, sugar: 39, fat: 0, carbs: 39 },
+        pepsi: { cal: 150, sugar: 41, fat: 0, carbs: 41 },
+        coke: { cal: 140, sugar: 39, fat: 0, carbs: 39 },
+        biscuit: { cal: 70, sugar: 5, fat: 3, carbs: 10 },
+        chocolate: { cal: 155, sugar: 17, fat: 9, carbs: 20 },
+        mithai: { cal: 200, sugar: 28, fat: 8, carbs: 34 },
+        ladoo: { cal: 170, sugar: 24, fat: 7, carbs: 30 },
+        barfi: { cal: 180, sugar: 26, fat: 7, carbs: 32 },
+        "gulab jamun": { cal: 150, sugar: 22, fat: 5, carbs: 28 },
+        rasmalai: { cal: 180, sugar: 30, fat: 6, carbs: 35 },
+        rasgulla: { cal: 110, sugar: 20, fat: 0, carbs: 25 },
+        juice: { cal: 110, sugar: 25, fat: 0, carbs: 28 },
+        mango: { cal: 99, sugar: 23, fat: 0, carbs: 25 },
+        banana: { cal: 89, sugar: 12, fat: 0, carbs: 23 },
+        pineapple: { cal: 50, sugar: 10, fat: 0, carbs: 13 },
+        dates: { cal: 20, sugar: 4, fat: 0, carbs: 5 },
+        cookie: { cal: 90, sugar: 7, fat: 4, carbs: 13 },
+        cake: { cal: 250, sugar: 30, fat: 12, carbs: 38 },
+        pastry: { cal: 300, sugar: 28, fat: 15, carbs: 40 },
+        halwa: { cal: 220, sugar: 25, fat: 10, carbs: 32 },
+        kheer: { cal: 160, sugar: 22, fat: 5, carbs: 28 },
+      };
+      const MUL = { small: 0.65, medium: 1, large: 1.8 };
+      const ALTS = {
+        "ice cream": [
+          "🍓 Fresh fruit bowl",
+          "🍮 Mishti doi (small)",
+          "🥝 Kiwi + honey",
+          "🌰 Dates (2-3 pcs)",
+        ],
+        "cold drink": [
+          "🍋 Nimbu paani (no sugar)",
+          "🌿 Iced green tea",
+          "💧 Coconut water",
+          "🌱 Aam panna",
+        ],
+        chocolate: [
+          "🍫 1 sq 70%+ dark choc",
+          "🍒 Mixed berries",
+          "🥜 Handful of nuts",
+          "🌰 Dates",
+        ],
+        mithai: [
+          "🌰 2-3 dates + nuts",
+          "🥛 Small mishti doi",
+          "🍌 Banana + peanut butter",
+          "🍏 Apple slices",
+        ],
+        biscuit: [
+          "🌾 Ragi cookies",
+          "🥜 Handful almonds",
+          "🍑 Fruit slices",
+          "🥕 Carrot sticks",
+        ],
+        default: [
+          "🍓 Fresh fruit bowl",
+          "🌰 Dates + nuts (3-4 pcs)",
+          "🥛 Mishti doi (small)",
+          "🍏 Apple / pear slices",
+        ],
+      };
+      const CHIPS = [
+        { label: "Ice Cream", item: "ice cream", sz: "medium", c: "sch-r" },
+        { label: "Chai", item: "chai", sz: "medium", c: "sch-a" },
+        { label: "Biscuit (2)", item: "biscuit", sz: "small", c: "sch-g" },
+        { label: "Cold Drink", item: "cold drink", sz: "medium", c: "sch-r" },
+        { label: "Mithai", item: "mithai", sz: "medium", c: "sch-r" },
+        { label: "Mango", item: "mango", sz: "medium", c: "sch-g" },
+        { label: "Chocolate", item: "chocolate", sz: "small", c: "sch-a" },
+        { label: "Dates (3)", item: "dates", sz: "large", c: "sch-g" },
+        { label: "Ladoo", item: "ladoo", sz: "medium", c: "sch-r" },
+        { label: "Gulab Jamun", item: "gulab jamun", sz: "medium", c: "sch-r" },
+      ];
+      function renderSugarDisplay() {
+        document.getElementById("sugarChips").innerHTML = CHIPS.map(
+          (c) =>
+            `<div class="sch ${c.c}" onclick="quickLogSugar('${c.item}','${c.sz}','${c.label}')">${c.label}</div>`,
+        ).join("");
+        updateSugarMeter();
+      }
+      function quickLogSugar(item, sz, label) {
+        document.getElementById("sugarItem").value = item;
+        document.getElementById("sugarAmt").value = sz;
+        logSugar(label);
+      }
+      function logSugar(labelOverride) {
+        const item = (document.getElementById("sugarItem").value || "")
+          .trim()
+          .toLowerCase();
+        const amt = document.getElementById("sugarAmt").value;
+        const when = document.getElementById("sugarTime").value;
+        if (!item || !amt) {
+          toast("⚠️ Enter item and portion size");
+          return;
+        }
+        let info = null;
+        for (const k in SUGAR_DB) {
+          if (item.includes(k)) {
+            info = SUGAR_DB[k];
+            break;
+          }
+        }
+        const mul = MUL[amt] || 1;
+        const cal = Math.round((info ? info.cal : 90) * mul),
+          sugar = Math.round((info ? info.sugar : 12) * mul),
+          fat = Math.round((info ? info.fat : 3) * mul),
+          carbs = Math.round((info ? info.carbs : 15) * mul);
+        S.totalSugar += sugar;
+        const LIMIT = 25;
+        const rc = document.getElementById("sugarResultCard");
+        rc.className = "sugar-result-card show";
+        rc.style.background =
+          sugar < 10
+            ? "rgba(110,231,183,.06)"
+            : sugar < 18
+              ? "rgba(252,211,77,.06)"
+              : "rgba(248,113,113,.06)";
+        rc.style.borderColor =
+          sugar < 10
+            ? "rgba(110,231,183,.2)"
+            : sugar < 18
+              ? "rgba(252,211,77,.2)"
+              : "rgba(248,113,113,.2)";
+        document.getElementById("src-name").textContent =
+          `${labelOverride || item} — ${amt} portion`;
+        document.getElementById("src-bars").innerHTML =
+          `<div class="src-bar-row"><span class="src-bar-label">Calories</span><div class="src-bar-track"><div class="src-bar-fill" style="width:${Math.min(100, Math.round((cal / 300) * 100))}%;background:#a78bfa"></div></div><span class="src-bar-val">${cal}</span></div><div class="src-bar-row"><span class="src-bar-label">Sugar</span><div class="src-bar-track"><div class="src-bar-fill" style="width:${Math.min(100, Math.round((sugar / LIMIT) * 100))}%;background:${sugar < 10 ? "var(--success)" : sugar < 18 ? "var(--warn)" : "var(--danger)"}"></div></div><span class="src-bar-val">${sugar}g</span></div><div class="src-bar-row"><span class="src-bar-label">Carbs</span><div class="src-bar-track"><div class="src-bar-fill" style="width:${Math.min(100, Math.round((carbs / 100) * 100))}%;background:#60a5fa"></div></div><span class="src-bar-val">${carbs}g</span></div><div class="src-bar-row"><span class="src-bar-label">Fat</span><div class="src-bar-track"><div class="src-bar-fill" style="width:${Math.min(100, Math.round((fat / 50) * 100))}%;background:#fbbf24"></div></div><span class="src-bar-val">${fat}g</span></div>`;
+        const remaining = Math.max(0, LIMIT - S.totalSugar);
+        document.getElementById("src-advice").textContent =
+          sugar < 10
+            ? `Great choice! This uses only ${sugar}g of your ${LIMIT}g daily limit. You have ${remaining}g remaining today. 🌸`
+            : sugar < 18
+              ? `Moderate intake — ${sugar}g used. Today's total: ${S.totalSugar}g / ${LIMIT}g. ${remaining}g remaining. Small swaps help a lot!`
+              : `This is ${sugar}g sugar — quite high. Today total: ${S.totalSugar}g / ${LIMIT}g. ${S.totalSugar > LIMIT ? "Over daily limit! " : remaining + "g left. "}Try to balance with low-sugar foods for rest of day.`;
+        let altKey = "default";
+        for (const k in ALTS) {
+          if (item.includes(k)) {
+            altKey = k;
+            break;
+          }
+        }
+        document.getElementById("src-swap").innerHTML =
+          "💡 Healthier swaps: " + ALTS[altKey].slice(0, 3).join(" • ");
+        const entry = {
+          item: labelOverride || item,
+          amt,
+          cal,
+          sugar,
+          fat,
+          carbs,
+          when,
+          t: tn(),
+        };
+        S.sugarLog.unshift(entry);
+        updateSugarMeter();
+        renderSugarHistory();
+        syncSheets("Sugar", entry);
+        addScore(1, 3);
+        updateQuickStats();
+        toast(
+          "🍬 " + (labelOverride || item) + " logged — " + sugar + "g sugar",
+        );
+        saveS();
+      }
+      function updateSugarMeter() {
+        const LIMIT = 25,
+          total = S.totalSugar,
+          pct = Math.min(100, Math.round((total / LIMIT) * 100));
+        document.getElementById("gaugeNum").textContent = total;
+        const canvas = document.getElementById("gaugeCanvas");
+        if (canvas) {
+          const ctx = canvas.getContext("2d"),
+            cx = 70,
+            cy = 70,
+            r = 55,
+            sw = 8;
+          const color =
+            total < 12 ? "#6ee7b7" : total < 20 ? "#fcd34d" : "#f87171";
+          ctx.clearRect(0, 0, 140, 70);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, Math.PI, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255,255,255,0.06)";
+          ctx.lineWidth = sw;
+          ctx.stroke();
+          if (pct > 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, Math.PI, Math.PI + Math.PI * (pct / 100));
+            ctx.strokeStyle = color;
+            ctx.lineWidth = sw;
+            ctx.lineCap = "round";
+            ctx.stroke();
+          }
+        }
+        const bar = document.getElementById("sugarBarFill");
+        bar.style.width = pct + "%";
+        bar.style.background =
+          total < 12
+            ? "linear-gradient(90deg,#6ee7b7,#34d399)"
+            : total < 20
+              ? "linear-gradient(90deg,#fcd34d,#f59e0b)"
+              : "linear-gradient(90deg,#f87171,#ef4444)";
+        const dt = Math.max(0, 100 - pct);
+        document.getElementById("detoxFill").style.width = dt + "%";
+        document.getElementById("detoxPct").textContent = dt + "%";
+        document.getElementById("sz-safe").textContent =
+          Math.min(total, 12) + "g";
+        document.getElementById("sz-mod").textContent =
+          total > 12 ? Math.min(total - 12, 8) + "g" : "0g";
+        document.getElementById("sz-over").textContent =
+          total > 20 ? total - 20 + "g" : "0g";
+        updateQuickStats();
+      }
+      function renderSugarHistory() {
+        const el = document.getElementById("sugarHistory");
+        if (!S.sugarLog.length) {
+          el.innerHTML =
+            '<div style="color:rgba(196,181,253,.3);font-size:.8rem;text-align:center;padding:.8rem">No entries yet</div>';
+          return;
+        }
+        el.innerHTML = S.sugarLog
+          .slice(0, 6)
+          .map((e) => {
+            const c =
+              e.sugar < 10 ? "#6ee7b7" : e.sugar < 18 ? "#fcd34d" : "#f87171";
+            return `<div class="sh-item"><div class="sh-left"><div class="sh-dot" style="background:${c}"></div><span class="sh-name">${e.item}</span></div><div class="sh-right"><span class="pill ${e.sugar < 10 ? "pill-g" : e.sugar < 18 ? "pill-a" : "pill-r"}">${e.sugar}g</span><span class="lt">${e.t}</span></div></div>`;
+          })
+          .join("");
+      }
+
+      // ═══ SKIN ═══
+      const SKIN_STEPS = [
+        {
+          id: "wash",
+          icon: "🚿",
+          name: "Gentle Cleanse",
+          desc: "Mild sulfate-free face wash. Twice daily max.",
+          freq: "Twice daily",
+          tip: "Over-washing strips your natural oils and worsens PCOS acne.",
+        },
+        {
+          id: "moisturize",
+          icon: "💧",
+          name: "Moisturize",
+          desc: "Aloe vera gel or water-based moisturizer.",
+          freq: "After every wash",
+          tip: "Even oily skin needs moisture — skipping it triggers more oil production.",
+        },
+        {
+          id: "spf",
+          icon: "☀️",
+          name: "SPF 30+",
+          desc: "Apply before going out, even on cloudy days.",
+          freq: "Every morning",
+          tip: "UV rays worsen PCOS pigmentation and dark spots. SPF is non-negotiable.",
+        },
+        {
+          id: "toner",
+          icon: "🍵",
+          name: "Green Tea Toner",
+          desc: "Cool green tea on a cotton pad as a natural toner.",
+          freq: "Morning",
+          tip: "Anti-inflammatory and free! Reduces redness and soothes PCOS breakouts.",
+        },
+        {
+          id: "notwash",
+          icon: "🌙",
+          name: "No Makeup to Bed",
+          desc: "Always remove makeup before sleeping.",
+          freq: "Every night",
+          tip: "Sleeping in makeup clogs pores and multiplies bacteria — a major breakout trigger.",
+        },
+        {
+          id: "pillow",
+          icon: "🛌",
+          name: "Clean Pillowcase",
+          desc: "Flip or change every 2-3 days.",
+          freq: "Every 2-3 days",
+          tip: "A dirty pillowcase re-deposits oil and bacteria onto freshly cleansed skin.",
+        },
+      ];
+      function renderSkinSection() {
+        document.getElementById("skinStreak").textContent = S.skinStreak || 0;
+        renderWeekGrid("skinWeekGrid", "skin");
+        const el = document.getElementById("skinRoutineSteps");
+        el.innerHTML = SKIN_STEPS.map((step) => {
+          const done = S.skinDone && S.skinDone[step.id];
+          return `<div class="routine-step${done ? " done" : ""}" id="rstep-skin-${step.id}" onclick="toggleSkinStep('${step.id}')"><div class="rs-icon">${step.icon}</div><div class="rs-body"><div class="rs-title">${step.name} <span style="font-size:.65rem;color:rgba(196,181,253,.4);margin-left:.3rem">${step.freq}</span></div><div class="rs-desc">${step.desc}</div><div class="rs-badge" style="display:${done ? "block" : "none"}">✓ Done today</div><div class="rs-desc" style="color:rgba(196,181,253,.5);margin-top:.2rem;font-style:italic">${step.tip}</div></div><div class="rs-check">${done ? "✓" : ""}</div></div>`;
+        }).join("");
+        document.getElementById("skinTipsEl").innerHTML =
+          `<div class="alert alert-info"><span>🌿</span><div><div class="a-title">Best for PCOS skin</div>Spearmint tea daily + low-sugar diet = less hormonal acne. These help more than any product.</div></div><div class="alert alert-info"><span>🥣</span><div><div class="a-title">Eat for your skin</div>Zinc (pumpkin seeds, nuts), Vitamin C (amla, guava), and Omega-3 (flaxseeds, walnuts) build skin from inside out.</div></div>`;
+        renderSkinLog();
+      }
+      function toggleSkinStep(id) {
+        if (!S.skinDone) S.skinDone = {};
+        S.skinDone[id] = !S.skinDone[id];
+        const allDone = SKIN_STEPS.every((s) => S.skinDone[s.id]);
+        if (allDone) {
+          S.skinStreak = (S.skinStreak || 0) + 1;
+          document.getElementById("skinStreak").textContent = S.skinStreak;
+          showCeleb(
+            "🌿",
+            "Full Skin Routine!",
+            "Mashallah! All skin steps done today. Your skin is going to glow! ✨",
+          );
+        }
+        const entry = { action: id, done: S.skinDone[id], t: tn() };
+        if (S.skinDone[id]) {
+          S.skinLog.unshift(entry);
+          addScore(2, 3);
+          toast("🌿 " + SKIN_STEPS.find((s) => s.id === id).name + " logged!");
+        }
+        syncSheets("Skin", entry);
+        saveS();
+        renderSkinSection();
+      }
+      function renderSkinLog() {
+        const el = document.getElementById("skinLogEl");
+        if (!S.skinLog || !S.skinLog.length) {
+          el.innerHTML =
+            '<div style="color:rgba(196,181,253,.3);font-size:.8rem;text-align:center;padding:.8rem">No skin logs yet — tap steps above to log</div>';
+          return;
+        }
+        const stepMap = {};
+        SKIN_STEPS.forEach((s) => (stepMap[s.id] = s.name));
+        el.innerHTML = S.skinLog
+          .slice(0, 8)
+          .map(
+            (x) =>
+              `<div class="li"><span>${stepMap[x.action] || x.action}</span><span class="lt">${x.t}</span></div>`,
+          )
+          .join("");
+      }
+
+      // ═══ WATER ═══
+      function addWater(n) {
+        S.water = Math.min(15, S.water + n);
+        renderWater();
+        syncSheets("Water", { glasses: S.water, t: tn() });
+        addScore(1, 2);
+        updateQuickStats();
+        if (S.water === 8)
+          showCeleb(
+            "💧",
+            "Goal Reached!",
+            "Mashallah!Allhamdulillah!! 8 glasses done. Your skin and hormones are glowing! 🌸",
+          );
+        else toast("💧 " + S.water + " / 8 glasses");
+        saveS();
+      }
+      function removeWater() {
+        S.water = Math.max(0, S.water - 1);
+        renderWater();
+        saveS();
+        updateQuickStats();
+      }
+      function renderWater() {
+        const p = (S.water / 8) * 100;
+        const numEl = document.getElementById("waterNum");
+        const goalEl = document.getElementById("waterGoalDisplay");
+        const msgEl = document.getElementById("waterMsg");
+        if (numEl) numEl.textContent = S.water;
+        if (goalEl) goalEl.textContent = S.water + " / 8";
+        const fillEl = document.getElementById("waterFillEl");
+        if (fillEl) fillEl.style.height = Math.min(100, Math.round(p)) + "%";
+        const dropsRow = document.getElementById("waterDropsRow");
+        if (dropsRow) {
+          dropsRow.innerHTML = Array.from(
+            { length: 8 },
+            (_, i) =>
+              `<div class="wdrop ${i < S.water ? "filled" : ""}" onclick="if(${i}>=window._S.water)addWater(1);else{S.water=Math.max(0,${i});renderWater();saveS();updateQuickStats();}"><svg viewBox="0 0 24 32" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C12 2 3 13 3 19a9 9 0 0018 0C21 13 12 2 12 2z" fill="${i < S.water ? "rgba(96,165,250,0.8)" : "rgba(96,165,250,0.15)"}" stroke="${i < S.water ? "rgba(147,197,253,0.6)" : "rgba(96,165,250,0.2)"}" stroke-width="1"/></svg></div>`,
+          ).join("");
+        }
+        window._S = S;
+        document.querySelectorAll(".wm").forEach((el) => {
+          if (parseInt(el.dataset.at) <= S.water) el.classList.add("reached");
+          else el.classList.remove("reached");
+        });
+        const msgs = [
+          "Drink your first glass now! 🌊",
+          "Keep going, stay hydrated! 💧",
+          "Halfway there — great! 💪",
+          "Almost at your goal! ✨",
+          "Goal reached! Mashallah! 🌸",
+        ];
+        if (msgEl) msgEl.textContent = msgs[Math.min(4, Math.floor(p / 25))];
+      }
+
+      // ═══ WORKOUT ═══
+      const WORKOUT_PLANS = {
+        strength: {
+          label: "💪 Home Strength",
+          exercises: [
+            {
+              n: "Goblet Squat / Bodyweight Squat",
+              d: "3 sets × 15 reps · 60s rest",
+              b: "Best for PCOS — builds lean muscle, improves insulin",
+              i: "🦵",
+            },
+            {
+              n: "Glute Bridge",
+              d: "3 sets × 20 reps · 45s rest",
+              b: "Activates glutes, reduces lower back pain, hormone support",
+              i: "🍑",
+            },
+            {
+              n: "Push-Ups (Modified or Full)",
+              d: "3 sets × 10–15 reps · 60s rest",
+              b: "Upper body strength, builds metabolism",
+              i: "💪",
+            },
+            {
+              n: "Reverse Lunges",
+              d: "3 sets × 12 each leg · 60s rest",
+              b: "Leg strength + balance. Low knee impact.",
+              i: "🦶",
+            },
+            {
+              n: "Plank Hold",
+              d: "3 × 30–45 sec · 45s rest",
+              b: "Core strength, improves posture and spinal health",
+              i: "🏋️",
+            },
+            {
+              n: "Hip Thrust (on floor)",
+              d: "3 sets × 15 reps · 60s rest",
+              b: "Strongest glute builder — hormonal benefits",
+              i: "✨",
+            },
+            {
+              n: "Mountain Climbers (Slow)",
+              d: "3 × 20 reps · 45s rest",
+              b: "Core + cardio without joint stress",
+              i: "🏔️",
+            },
+          ],
+        },
+        yoga: {
+          label: "🧘 Yoga for PCOS",
+          exercises: [
+            {
+              n: "Butterfly Pose (Baddha Konasana)",
+              d: "Hold 2–3 min · deep breathing",
+              b: "Opens hips, stimulates ovaries, reduces cramps",
+              i: "🦋",
+            },
+            {
+              n: "Child's Pose (Balasana)",
+              d: "Hold 1–2 min · breathe deeply",
+              b: "Reduces cortisol and stress instantly",
+              i: "🌿",
+            },
+            {
+              n: "Cat-Cow Stretch",
+              d: "10 slow rounds · breath-synced",
+              b: "Massages ovaries & uterus, regulates cycle",
+              i: "🐱",
+            },
+            {
+              n: "Legs Up The Wall",
+              d: "5–10 min · eyes closed",
+              b: "Restores adrenals, reduces fatigue & anxiety",
+              i: "🧘",
+            },
+            {
+              n: "Seated Forward Fold",
+              d: "Hold 1–2 min per side",
+              b: "Stimulates reproductive organs, calms nervous system",
+              i: "🙏",
+            },
+            {
+              n: "Supta Baddha Konasana",
+              d: "Hold 3–5 min with deep breaths",
+              b: "Deep hip opener, reduces PCOS inflammation",
+              i: "💆",
+            },
+          ],
+        },
+        cardio: {
+          label: "🏃 Low-Impact Cardio",
+          exercises: [
+            {
+              n: "Brisk Walk (Outdoor/Treadmill)",
+              d: "20–30 min at conversational pace",
+              b: "Best cardio for PCOS — gentle on hormones",
+              i: "🚶",
+            },
+            {
+              n: "Marching in Place",
+              d: "5 min intervals × 3–4 rounds",
+              b: "Zero equipment, joint-friendly, boosts blood flow",
+              i: "🥁",
+            },
+            {
+              n: "Jumping Jacks (Modified)",
+              d: "3 × 45 sec · 30s rest",
+              b: "Cardio without high impact if modified",
+              i: "⭐",
+            },
+            {
+              n: "Step Ups (on stairs/box)",
+              d: "3 × 15 each leg · 60s rest",
+              b: "Functional strength + cardio combination",
+              i: "📦",
+            },
+            {
+              n: "Dance (Bollywood/Zumba)",
+              d: "20–30 min",
+              b: "Most fun cardio! Boosts endorphins, reduces stress",
+              i: "💃",
+            },
+          ],
+        },
+        hiit: {
+          label: "⚡ Gentle HIIT",
+          exercises: [
+            {
+              n: "Squat to Overhead Reach",
+              d: "30s work / 30s rest × 4 rounds",
+              b: "Full body, elevates heart rate gently",
+              i: "🌟",
+            },
+            {
+              n: "Alternating Reverse Lunges",
+              d: "30s work / 30s rest × 4 rounds",
+              b: "Leg power + coordination, PCOS friendly",
+              i: "⚡",
+            },
+            {
+              n: "High Knees (Low Impact)",
+              d: "30s work / 30s rest × 4 rounds",
+              b: "Elevates heart rate without jumping stress",
+              i: "🦵",
+            },
+            {
+              n: "Bear Crawl",
+              d: "30s work / 30s rest × 3 rounds",
+              b: "Core stability, shoulder strength, metabolic boost",
+              i: "🐻",
+            },
+          ],
+        },
+        pilates: {
+          label: "🌸 Pilates",
+          exercises: [
+            {
+              n: "The Hundred",
+              d: "10 breath cycles × 1–2 sets",
+              b: "Core activation, breathing pattern for PCOS",
+              i: "💨",
+            },
+            {
+              n: "Single Leg Stretch",
+              d: "10 reps each side × 3 sets",
+              b: "Core strength + hip flexor stretch",
+              i: "🤸",
+            },
+            {
+              n: "Pelvic Curls / Bridge",
+              d: "3 × 12–15 reps slow",
+              b: "Spinal mobility, glute strength, pelvic floor",
+              i: "🌊",
+            },
+            {
+              n: "Side-Lying Leg Lifts",
+              d: "3 × 15 each side",
+              b: "Hip abductor strength, reduces hip PCOS pain",
+              i: "✨",
+            },
+            {
+              n: "Teaser Prep",
+              d: "3 × 8–10 reps",
+              b: "Deep core, balance, posture correction",
+              i: "⚖️",
+            },
+          ],
+        },
+      };
+      let currentWorkoutPlan = "strength";
+      const workoutTips = [
+        {
+          i: "⏱",
+          t: "Consistency beats intensity",
+          d: "30 mins × 4 days/week beats 2hrs once. Build the habit first.",
+        },
+        {
+          i: "🛌",
+          t: "Rest days matter",
+          d: "PCOS bodies need recovery. Overtrain and cortisol spikes → worse symptoms. Rest is productive.",
+        },
+        {
+          i: "🍽",
+          t: "Eat before working out",
+          d: "Never exercise fasted with PCOS — it spikes cortisol. Have a small snack 30 min before.",
+        },
+      ];
+      function renderWorkoutTips() {
+        document.getElementById("workoutTipsEl").innerHTML = workoutTips
+          .map(
+            (t) =>
+              `<div class="wtip"><strong>${t.i} ${t.t}</strong>${t.d}</div>`,
+          )
+          .join("");
+      }
+      function showWorkoutPlan(plan, btn) {
+        currentWorkoutPlan = plan;
+        document
+          .querySelectorAll(".wpt")
+          .forEach((b) => b.classList.remove("on"));
+        btn.classList.add("on");
+        renderWorkoutExercises();
+      }
+      function renderWorkoutExercises() {
+        const plan = WORKOUT_PLANS[currentWorkoutPlan];
+        if (!plan) return;
+        const el = document.getElementById("workoutExercisesEl");
+        if (!el) return;
+        el.innerHTML = plan.exercises
+          .map(
+            (ex, i) =>
+              `<div class="we-card" id="wex-${currentWorkoutPlan}-${i}" onclick="toggleExercise('${currentWorkoutPlan}',${i},this)"><div class="we-num">${i + 1}</div><div class="we-body"><div class="we-name">${ex.i} ${ex.n}</div><div class="we-detail">${ex.d}</div><div class="we-badge">✨ ${ex.b}</div></div><div class="we-check"></div></div>`,
+          )
+          .join("");
+      }
+      function toggleExercise(plan, idx, el) {
+        el.classList.toggle("done-ex");
+        el.querySelector(".we-check").textContent = el.classList.contains(
+          "done-ex",
+        )
+          ? "✓"
+          : "";
+        if (el.classList.contains("done-ex"))
+          toast("✅ " + WORKOUT_PLANS[plan].exercises[idx].n + " done! 💪");
+      }
+      function logWorkout() {
+        const type = document.getElementById("workoutType").value,
+          dur = document.getElementById("workoutDur").value,
+          energy = document.getElementById("workoutEnergy").value;
+        if (!type || !dur) {
+          toast("⚠️ Select workout type and duration");
+          return;
+        }
+        const e = { type, dur, energy, t: tn() };
+        S.workoutLog.unshift(e);
+        renderWorkoutLog();
+        syncSheets("Workout", e);
+        addScore(5, 10);
+        updateQuickStats();
+        showCeleb(
+          "🏋️",
+          "Workout Done!",
+          "Mashallah! " +
+            dur +
+            " mins of " +
+            type +
+            " complete. Your body is grateful! 💪",
+        );
+        saveS();
+      }
+      function renderWorkoutLog() {
+        const el = document.getElementById("workoutLogEl");
+        if (!S.workoutLog || !S.workoutLog.length) {
+          el.innerHTML = "";
+          return;
+        }
+        el.innerHTML = S.workoutLog
+          .slice(0, 5)
+          .map(
+            (x) =>
+              `<div class="li"><span>${x.type}</span><div style="display:flex;gap:.3rem;align-items:center"><span class="pill pill-g">${x.dur}min</span><span class="lt">${x.t}</span></div></div>`,
+          )
+          .join("");
+      }
+
+      // ═══ MEAL ═══
+      function logMeal() {
+        const type = document.getElementById("mealType").value,
+          desc = document.getElementById("mealDesc").value.trim(),
+          time = document.getElementById("mealTime").value;
+        if (!type || !desc) {
+          toast("⚠️ Fill meal type and description");
+          return;
+        }
+        const e = { type, desc, time: time || tn(), t: tn() };
+        S.mealLog.unshift(e);
+        document.getElementById("mealLogEl").innerHTML = S.mealLog
+          .slice(0, 6)
+          .map(
+            (x) =>
+              `<div class="li"><span>${x.type}: ${x.desc}</span><span class="lt">${x.time}</span></div>`,
+          )
+          .join("");
+        syncSheets("Meal", e);
+        addScore(2, 4);
+        updateQuickStats();
+        toast("🍽 Meal logged! Remember your 10-min walk after eating. 🚶");
+        saveS();
+      }
+      function renderMealLog() {
+        const el = document.getElementById("mealLogEl");
+        if (!S.mealLog || !S.mealLog.length) {
+          el.innerHTML = "";
+          return;
+        }
+        el.innerHTML = S.mealLog
+          .slice(0, 6)
+          .map(
+            (x) =>
+              `<div class="li"><span>${x.type}: ${x.desc}</span><span class="lt">${x.time || x.t}</span></div>`,
+          )
+          .join("");
+      }
+      function markWalk() {
+        const btn = document.getElementById("walkBtn");
+        S.walkDone = true;
+        btn.textContent = "Walk Done! ✓";
+        btn.style.background = "rgba(110,231,183,.12)";
+        btn.style.borderColor = "rgba(110,231,183,.2)";
+        btn.style.color = "var(--success)";
+        addScore(3, 5);
+        syncSheets("Walk", { t: tn() });
+        toast("🚶 Walk logged! Great for PCOS and digestion.");
+        saveS();
+      }
+
+      // ═══ PCOS ═══
+      function renderPCOS() {
+        const foodCategories = [
+          {
+            label: "🌾 Grains & Legumes (Low-GI)",
+            items: [
+              {
+                e: "🌾",
+                n: "Ragi / Nachni",
+                w: "Very low GI, high calcium & fiber, reduces insulin spikes",
+              },
+              {
+                e: "🫘",
+                n: "Moong Dal",
+                w: "Easy protein, very low glycemic, gentle on digestion",
+              },
+              {
+                e: "🌰",
+                n: "Jowar (Sorghum)",
+                w: "Gluten-free, high fiber, anti-inflammatory grain",
+              },
+              {
+                e: "🫘",
+                n: "Rajma (Kidney Beans)",
+                w: "High protein + fiber, slow digesting, stabilizes blood sugar",
+              },
+              {
+                e: "🌿",
+                n: "Bajra (Pearl Millet)",
+                w: "Rich in magnesium, regulates hormones and thyroid",
+              },
+              {
+                e: "🌾",
+                n: "Brown Rice / Millets",
+                w: "Switch from white rice — lower GI, more nutrients",
+              },
+              {
+                e: "🫘",
+                n: "Chana Dal / Kabuli Chana",
+                w: "High fiber protein, excellent for insulin resistance",
+              },
+            ],
+          },
+          {
+            label: "🥬 Vegetables (Anti-Inflammatory)",
+            items: [
+              {
+                e: "🥬",
+                n: "Palak (Spinach)",
+                w: "Iron + magnesium, essential for hormonal health & cycle",
+              },
+              {
+                e: "🥦",
+                n: "Methi (Fenugreek)",
+                w: "Top PCOS herb — reduces insulin resistance naturally",
+              },
+              {
+                e: "🥕",
+                n: "Gajar (Carrot)",
+                w: "Beta-carotene balances estrogen, supports liver detox",
+              },
+              {
+                e: "🧅",
+                n: "Pyaz (Onion)",
+                w: "Quercetin reduces androgen levels in PCOS studies",
+              },
+              {
+                e: "🌿",
+                n: "Drumstick (Moringa)",
+                w: "Anti-androgenic, rich in iron and vitamins A, C",
+              },
+              {
+                e: "🥒",
+                n: "Lauki (Bottle Gourd)",
+                w: "Alkaline, cooling, great for digestion and weight",
+              },
+            ],
+          },
+          {
+            label: "🍓 Fruits (Low-Sugar)",
+            items: [
+              {
+                e: "🫐",
+                n: "Amla (Indian Gooseberry)",
+                w: "Highest Vit C, anti-inflammatory, balances hormones",
+              },
+              {
+                e: "🍋",
+                n: "Nimbu (Lemon)",
+                w: "Detoxifying, Vit C, alkalizes the body",
+              },
+              {
+                e: "🍓",
+                n: "Strawberries / Berries",
+                w: "Low sugar, high antioxidants, anti-inflammatory",
+              },
+              {
+                e: "🍎",
+                n: "Apple (with skin)",
+                w: "Pectin fiber slows sugar absorption, quercetin content",
+              },
+              {
+                e: "🥝",
+                n: "Kiwi",
+                w: "Low GI, high Vit C, improves insulin sensitivity",
+              },
+              {
+                e: "🍈",
+                n: "Papaya",
+                w: "Digestive enzymes, regulates periods, anti-inflammatory",
+              },
+            ],
+          },
+          {
+            label: "🥜 Proteins & Fats (Hormone-Building)",
+            items: [
+              {
+                e: "🥚",
+                n: "Anda (Eggs)",
+                w: "Complete protein, choline for liver & hormone metabolism",
+              },
+              {
+                e: "🐟",
+                n: "Fish (Rohu, Pomfret)",
+                w: "Omega-3, reduces PCOS inflammation and testosterone",
+              },
+              {
+                e: "🥜",
+                n: "Flaxseeds (Alsi)",
+                w: "Phytoestrogens balance estrogen, Omega-3 powerhouse",
+              },
+              {
+                e: "🌻",
+                n: "Sunflower / Pumpkin Seeds",
+                w: "Zinc for insulin, selenium for thyroid (both important in PCOS)",
+              },
+              {
+                e: "🥜",
+                n: "Almonds / Walnuts",
+                w: "Healthy fats, magnesium, reduces insulin resistance",
+              },
+              {
+                e: "🫚",
+                n: "Ghee (in moderation)",
+                w: "Fat-soluble vitamins, gut healing, hormone precursor",
+              },
+            ],
+          },
+          {
+            label: "🌿 Herbs & Spices (Daily Medicine)",
+            items: [
+              {
+                e: "🍂",
+                n: "Haldi (Turmeric)",
+                w: "Curcumin reduces inflammation AND testosterone levels",
+              },
+              {
+                e: "🌿",
+                n: "Dalchini (Cinnamon)",
+                w: "Clinically proven to lower insulin resistance in PCOS",
+              },
+              {
+                e: "🌱",
+                n: "Jeera (Cumin)",
+                w: "Digestive, regulates blood sugar, anti-inflammatory",
+              },
+              {
+                e: "🌿",
+                n: "Saunf (Fennel)",
+                w: "Anti-androgenic, reduces bloating, hormone balancing",
+              },
+              {
+                e: "🧄",
+                n: "Lahsun (Garlic)",
+                w: "Anti-inflammatory, improves insulin sensitivity",
+              },
+              {
+                e: "🫚",
+                n: "Ashwagandha",
+                w: "Adaptogen — reduces cortisol, balances thyroid & PCOS hormones",
+              },
+            ],
+          },
+        ];
+        document.getElementById("pcosFoodGrid").innerHTML = foodCategories
+          .map(
+            (cat) =>
+              `<div class="pcos-food-category"><div class="pfc-label">${cat.label}</div><div class="pcos-food-grid-new">${cat.items.map((f) => `<div class="pfc-item"><div class="pfc-emoji">${f.e}</div><div class="pfc-info"><div class="pfc-name">${f.n}</div><div class="pfc-why">${f.w}</div></div></div>`).join("")}</div></div>`,
+          )
+          .join("");
+        const mealPlan = [
+          {
+            time: "7–8 AM",
+            label: "Morning",
+            name: "PCOS Morning Ritual",
+            desc: "Chia seed water + cinnamon water → wait 20 min → 2 soaked almonds + 4 walnuts",
+            tags: ["Blood Sugar", "Hormone Balance", "Anti-Inflammatory"],
+          },
+          {
+            time: "8–9 AM",
+            label: "Breakfast",
+            name: "Methi Moong Chilla",
+            desc: "Moong dal chilla with methi, served with green chutney + 1 amla or a small bowl of curd",
+            tags: ["High Protein", "Low GI", "Iron"],
+          },
+          {
+            time: "11 AM",
+            label: "Mid-Morning",
+            name: "Fruit + Seeds",
+            desc: "1 apple or kiwi + 1 tbsp flaxseeds + spearmint tea (anti-androgenic, reduces facial hair!)",
+            tags: ["Fiber", "Omega-3", "Anti-Androgen"],
+          },
+          {
+            time: "1–2 PM",
+            label: "Lunch",
+            name: "Dal + Roti + Sabzi",
+            desc: "2 roti (wheat/jowar/bajra) + 1 bowl moong/chana dal + palak sabzi + small curd + salad",
+            tags: ["Complete Meal", "Protein", "Complex Carb"],
+          },
+          {
+            time: "4 PM",
+            label: "Snack",
+            name: "Roasted Makhana or Chana",
+            desc: "Roasted lotus seeds or black chana + green tea or cinnamon water",
+            tags: ["Low GI", "Protein", "Crunch Fix"],
+          },
+          {
+            time: "7–8 PM",
+            label: "Dinner",
+            name: "Light, Early, Warm",
+            desc: "Khichdi (moong + rice) with ghee OR daliya with vegetables OR ragi dosa + sambar",
+            tags: ["Easy Digest", "Anti-Inflammatory", "Warm"],
+          },
+          {
+            time: "Bedtime",
+            label: "Night",
+            name: "Golden Milk (Optional)",
+            desc: "Warm haldi milk (plant milk preferred) with a pinch of cinnamon — reduces inflammation overnight",
+            tags: ["Anti-Inflammatory", "Sleep Support", "Hormone Heal"],
+          },
+        ];
+        document.getElementById("pcosMealsEl").innerHTML =
+          `<div class="pcos-meal-plan">${mealPlan.map((m) => `<div class="pm-card"><div class="pm-time"><div class="pt-label">${m.label}</div><div class="pt-time">${m.time}</div></div><div class="pm-content"><div class="pm-name">${m.name}</div><div class="pm-desc">${m.desc}</div><div class="pm-tags">${m.tags.map((t) => `<span class="pm-tag">${t}</span>`).join("")}</div></div></div>`).join("")}</div>`;
+      }
+
+      // ═══ PRAYER ═══
+      const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+      const pIcons = {
+        Fajr: "🌙",
+        Dhuhr: "☀️",
+        Asr: "🌤",
+        Maghrib: "🌅",
+        Isha: "🌌",
+      };
+      const pNotes = {
+        Fajr: {
+          ar: "سُبْحَانَ اللّٰهِ",
+          en: "Subhan Allah",
+          m: "Glory be to Allah. You began your day in His remembrance. Mashallah!",
+        },
+        Dhuhr: {
+          ar: "الْحَمْدُ لِلّٰهِ",
+          en: "Alhamdulillah",
+          m: "All praise is for Allah. You paused your busy day for Him. Beautiful.",
+        },
+        Asr: {
+          ar: "اللّٰهُ أَكْبَرُ",
+          en: "Allahu Akbar",
+          m: "Allah is the Greatest. Your afternoon is blessed.",
+        },
+        Maghrib: {
+          ar: "لَا إِلٰهَ إِلَّا اللّٰهُ",
+          en: "La ilaha illallah",
+          m: "There is no god but Allah. Welcome the evening with a pure heart.",
+        },
+        Isha: {
+          ar: "تَوَكَّلْتُ عَلَى اللّٰهِ",
+          en: "Tawakkaltu Alallah",
+          m: "I place my trust in Allah. End your day in His peace and protection.",
+        },
+      };
+      const duas = [
+        {
+          ar: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً",
+          en: "Rabbana atina fid dunya hasanah",
+          m: "Our Lord, give us good in this world and good in the Hereafter. — Al-Baqarah 2:201",
+        },
+        {
+          ar: "رَبِّ زِدْنِي عِلْمًا",
+          en: "Rabbi zidni ilma",
+          m: "My Lord, increase me in knowledge. — Taha 20:114",
+        },
+        {
+          ar: "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ",
+          en: "Hasbunallah wa nimal wakeel",
+          m: "Allah is sufficient for us, and He is the best Disposer of affairs. — Aal Imran 3:173",
+        },
+        {
+          ar: "اللّٰهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ",
+          en: "Allahumma aini ala dhikrika wa shukrika",
+          m: "O Allah, help me remember You, thank You, and worship You in the best manner.",
+        },
+      ];
+      function renderPrayers() {
+        document.getElementById("prayerGrid").innerHTML = prayers
+          .map(
+            (p) =>
+              `<button class="pbtn${S.prayers[p] ? " done" : ""}" onclick="logPrayer('${p}')"><div class="pi">${pIcons[p]}</div><div>${p}</div><div class="pcheck">✓</div></button>`,
+          )
+          .join("");
+        const done = Object.values(S.prayers).filter(Boolean).length;
+        const offset = 188 - 188 * (done / 5);
+        document.getElementById("prayerRing").style.strokeDashoffset = offset;
+        document.getElementById("prayerRingTxt").textContent = done + "/5";
+        const msgs = [
+          "Start with Fajr — the most blessed prayer",
+          "Keep going, each prayer is a gift",
+          "Halfway through — Mashallah!",
+          "One more prayer to complete your day",
+          "All 5 done! Alhamdulillah! 🌸",
+        ];
+        document.getElementById("prayerStatusMsg").textContent =
+          msgs[Math.min(4, done)];
+        document.getElementById("prayerStreak").textContent =
+          S.prayerStreak || 0;
+        if (done === 5) {
+          S.prayerStreak = (S.prayerStreak || 0) + 1;
+          document.getElementById("prayerStreak").textContent = S.prayerStreak;
+        }
+        renderWeekGrid("prayerWeekGrid", "prayer");
+        const hm = document.getElementById("prayerHeatmap");
+        hm.innerHTML = Array.from({ length: 35 }, () => {
+          const d = Math.random() < 0.7 ? Math.floor(Math.random() * 4) + 1 : 0;
+          return `<div class="hc${d ? " d" + d : ""}" title="${d} prayers"></div>`;
+        }).join("");
+        const dua = duas[new Date().getDate() % duas.length];
+        document.getElementById("duaOfDay").innerHTML =
+          `<div class="arabic">${dua.ar}</div><div style="font-size:.85rem;color:var(--lav);margin:.3rem 0">${dua.en}</div><div class="meaning">${dua.m}</div>`;
+        updateQuickStats();
+      }
+      function logPrayer(name) {
+        S.prayers[name] = !S.prayers[name];
+        const sn = document.getElementById("spiritNote");
+        if (S.prayers[name]) {
+          const n = pNotes[name];
+          sn.className = "spirit-note show";
+          sn.innerHTML = `<div class="arabic">${n.ar}</div><div style="font-size:.9rem;color:var(--lav);margin:.3rem 0">${n.en}</div><div class="meaning">${n.m}</div><button class="gbs" style="margin-top:.8rem" onclick="document.getElementById('spiritNote').classList.remove('show')">Close</button>`;
+          addScore(3, 8);
+          syncSheets("Prayer", { prayer: name, t: tn() });
+          const done = Object.values(S.prayers).filter(Boolean).length;
+          if (done === 5)
+            showCeleb(
+              "🕌",
+              "All 5 Prayers Done!",
+              "Alhamdulillah! You completed all your prayers today. May Allah accept them. ✨",
+            );
+        } else {
+          sn.classList.remove("show");
+        }
+        renderPrayers();
+        saveS();
+      }
+
+      // ═══ HAIR ═══
+      const HAIR_STEPS = [
+        {
+          id: "oil",
+          icon: "🫒",
+          name: "Oil Treatment",
+          desc: "Coconut + castor oil. Scalp massage 5 min, leave overnight.",
+          freq: "2x per week",
+          tip: "Castor oil has ricinoleic acid that boosts blood circulation to the scalp, stimulating growth.",
+        },
+        {
+          id: "wash",
+          icon: "🚿",
+          name: "Hair Wash",
+          desc: "Sulfate-free shampoo, follow with conditioner on lengths.",
+          freq: "2-3x per week",
+          tip: "Over-washing strips natural oils. Let your scalp breathe on non-wash days.",
+        },
+        {
+          id: "mask",
+          icon: "🌿",
+          name: "Hair Mask",
+          desc: "Egg + yogurt + honey mask OR aloe vera. 20 min, rinse.",
+          freq: "Once a week",
+          tip: "Protein treatments (egg) repair damage. Deep conditioning (aloe, honey) restore moisture.",
+        },
+        {
+          id: "cold",
+          icon: "❄️",
+          name: "Cold Water Rinse",
+          desc: "Always end your wash with cold water.",
+          freq: "Every wash",
+          tip: "Cold water seals the hair cuticle, locks in moisture, and adds serious shine.",
+        },
+        {
+          id: "comb",
+          icon: "🪮",
+          name: "Wide-Tooth Comb",
+          desc: "Detangle from ends to roots when slightly damp — never dry or dripping wet.",
+          freq: "Daily",
+          tip: "Brushing wet hair stretches and snaps it. Always detangle gently from the bottom up.",
+        },
+        {
+          id: "onion",
+          icon: "🧅",
+          name: "Onion Juice",
+          desc: "Apply to scalp, 30 min, then wash. Do 2x per week.",
+          freq: "2x per week",
+          tip: "Studies show onion juice significantly improves hair regrowth. The sulfur boosts collagen.",
+        },
+      ];
+      function renderHairSection() {
+        document.getElementById("hairStreak").textContent = S.hairStreak || 0;
+        renderWeekGrid("hairWeekGrid", "hair");
+        const el = document.getElementById("hairRoutineSteps");
+        el.innerHTML = HAIR_STEPS.map((step) => {
+          const done = S.hairDone && S.hairDone[step.id];
+          return `<div class="routine-step${done ? " done" : ""}" id="rstep-hair-${step.id}" onclick="toggleHairStep('${step.id}')"><div class="rs-icon">${step.icon}</div><div class="rs-body"><div class="rs-title">${step.name} <span style="font-size:.65rem;color:rgba(196,181,253,.4);margin-left:.3rem">${step.freq}</span></div><div class="rs-desc">${step.desc}</div><div class="rs-badge" style="display:${done ? "block" : "none"}">✓ Done today</div><div class="rs-desc" style="color:rgba(196,181,253,.5);margin-top:.2rem;font-style:italic">${step.tip}</div></div><div class="rs-check">${done ? "✓" : ""}</div></div>`;
+        }).join("");
+        document.getElementById("hairTipsEl").innerHTML =
+          `<div class="alert alert-info"><span>🥗</span><div><div class="a-title">Eat for your hair</div>Biotin (eggs, almonds, sweet potato), Iron (spinach, lentils), Protein (dal, paneer, eggs) — hair is made of keratin protein, so eat enough.</div></div><div class="alert alert-info"><span>🌿</span><div><div class="a-title">PCOS and hair loss</div>PCOS-related hair thinning is hormonal (high androgens). Managing insulin with low-GI diet + exercise helps more than any topical product.</div></div>`;
+        renderHairLog();
+      }
+      function toggleHairStep(id) {
+        if (!S.hairDone) S.hairDone = {};
+        S.hairDone[id] = !S.hairDone[id];
+        const entry = { action: id, done: S.hairDone[id], t: tn() };
+        if (S.hairDone[id]) {
+          S.hairLog.unshift(entry);
+          S.hairStreak = (S.hairStreak || 0) + 1;
+          document.getElementById("hairStreak").textContent = S.hairStreak;
+          addScore(2, 4);
+          toast(
+            "💆 " +
+              HAIR_STEPS.find((s) => s.id === id).name +
+              " logged! Consistency is your best treatment.",
+          );
+        }
+        syncSheets("Hair", entry);
+        saveS();
+        renderHairSection();
+      }
+      function renderHairLog() {
+        const el = document.getElementById("hairLogEl");
+        if (!S.hairLog || !S.hairLog.length) {
+          el.innerHTML =
+            '<div style="color:rgba(196,181,253,.3);font-size:.8rem;text-align:center;padding:.8rem">No hair logs yet — tap steps above to log</div>';
+          return;
+        }
+        const stepMap = {};
+        HAIR_STEPS.forEach((s) => (stepMap[s.id] = s.name));
+        el.innerHTML = S.hairLog
+          .slice(0, 8)
+          .map(
+            (x) =>
+              `<div class="li"><span>${stepMap[x.action] || x.action}</span><span class="lt">${x.t}</span></div>`,
+          )
+          .join("");
+      }
+
+      // ═══ WEEK GRID ═══
+      function renderWeekGrid(elId, type) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const days = ["S", "M", "T", "W", "T", "F", "S"];
+        const today = new Date().getDay();
+        el.innerHTML = days
+          .map((d, i) => {
+            const isToday = i === today;
+            const hasDone =
+              isToday &&
+              (type === "skin"
+                ? S.skinLog && S.skinLog.length > 0
+                : type === "hair"
+                  ? S.hairLog && S.hairLog.length > 0
+                  : Object.values(S.prayers).filter(Boolean).length > 0);
+            const dotColor = hasDone
+              ? "var(--success)"
+              : isToday
+                ? "var(--lav)"
+                : "rgba(196,181,253,.15)";
+            return `<div class="wday" style="${isToday ? "border-color:rgba(196,181,253,.3);background:rgba(196,181,253,.08)" : ""}"><div class="wday-label" style="color:${isToday ? "var(--lav)" : "rgba(196,181,253,.4)"}">${d}</div><div class="wday-dot" style="background:${dotColor}"></div></div>`;
+          })
+          .join("");
+      }
+
+      // ═══ UTILS ═══
+      function tn() {
+        return new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+      function toast(msg) {
+        const t = document.createElement("div");
+        t.className = "toast";
+        t.textContent = msg;
+        document.getElementById("toasts").appendChild(t);
+        setTimeout(() => t.remove(), 4300);
+      }
+      function showCeleb(emoji, title, msg) {
+        document.getElementById("celebEmoji").textContent = emoji;
+        document.getElementById("celebTitle").textContent = title;
+        document.getElementById("celebMsg").textContent = msg;
+        document.getElementById("celeb").classList.add("show");
+      }
+      function closeceleb() {
+        document.getElementById("celeb").classList.remove("show");
+      }
+
+      // ═══ STATE ═══
+      function saveS() {
+        try {
+          localStorage.setItem("noor3", JSON.stringify(S));
+        } catch (e) {}
+      }
+      function loadS() {
+        try {
+          const raw = localStorage.getItem("noor3");
+          if (raw) {
+            const saved = JSON.parse(raw);
+            const today = new Date().toDateString();
+            if (saved.lastDay !== today) {
+              saved.water = 0;
+              saved.prayers = {
+                Fajr: false,
+                Dhuhr: false,
+                Asr: false,
+                Maghrib: false,
+                Isha: false,
+              };
+              saved.totalSugar = 0;
+              saved.walkDone = false;
+              saved.sleepLog = [];
+              saved.sugarLog = [];
+              saved.mealLog = [];
+              saved.workoutLog = [];
+              saved.skinLog = [];
+              saved.hairLog = [];
+              saved.skinDone = {};
+              saved.hairDone = {};
+            }
+            Object.assign(S, saved);
+          }
+          S.lastDay = new Date().toDateString();
+        } catch (e) {}
+      }
+
+      // ═══ SHEETS (GET method to avoid CORS) ═══
+      async function syncSheets(cat, data) {
+        try {
+          const params = new URLSearchParams({
+            category: cat,
+            data: JSON.stringify(data),
+            timestamp: new Date().toISOString(),
+            date: new Date().toLocaleDateString("en-IN"),
+          });
+          const img = new Image();
+          img.src = SCRIPT_URL + "?" + params.toString();
+        } catch (e) {}
+      }
+
+      setInterval(
+        () => {
+          if (S.mealLog.length && !S.walkDone)
+            toast("🚶 Reminder: 10–20 min walk after eating!");
+        },
+        20 * 60 * 1000,
+      );
+    </script>
+  </body>
+</html>
